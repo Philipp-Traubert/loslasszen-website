@@ -6,7 +6,7 @@
 .sessions-v2-lead { display: grid; gap: 1rem; max-width: 32rem; }
 .sessions-v2-text-link { display: inline-flex; align-items: center; gap: .7rem; color: #813d50; font: 400 1rem var(--font-body), sans-serif; text-decoration: none; border-bottom: 1px solid #bd7181; padding: .2rem 0 .4rem; margin-top: 2rem; }
 .sessions-v2-text-link:hover { color: var(--accent-color); }
-.sessions-v2-explore { margin-top: clamp(6rem, 11vw, 10rem); scroll-margin-top: calc(var(--nav-height) + var(--nav-gap) + 1rem); }
+.sessions-v2-explore { margin-top: clamp(3rem, 5vw, 5rem); scroll-margin-top: calc(var(--nav-height) + var(--nav-gap) + 1rem); }
 .sessions-v2-map { max-width: none; }
 .sessions-v2-nav { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .5rem; border-bottom: 1px solid rgba(112,66,73,.2); }
 .sessions-v2-phase-choice { display: flex; align-items: flex-start; gap: .8rem; position: relative; padding: .8rem .7rem 1.4rem; border: 0; background: transparent; color: #555; text-align: left; cursor: pointer; font-family: inherit; }
@@ -36,7 +36,7 @@
 .sessions-v2-cta .gradient-button-content { white-space: normal; text-align: center; }
 @media (max-width: 800px) {
   .sessions-v2-branch { width: 80%; opacity: .4; }
-  .sessions-v2-explore { margin-top: 5rem; }
+  .sessions-v2-explore { margin-top: 3rem; }
   .sessions-v2-nav { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 0; }
   .sessions-v2-phase-choice { min-height: 75px; }
   .sessions-v2-phase { grid-template-columns: 1fr; min-height: 0; gap: 2rem; }

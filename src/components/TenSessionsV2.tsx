@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { ArrowDown, ArrowLeft, ArrowRight } from 'lucide-react';
+import { motion, useReducedMotion, useScroll, useTransform } from 'motion/react';
 import { phases } from './TenSessionsPage';
 import { Footer } from './Footer';
 import { GlassPanel } from './GlassPanel';
@@ -13,13 +14,19 @@ const phaseNames = ['Raum schaffen', 'Die Mitte finden', 'Kopf und Körper', 'In
 export function TenSessionsV2() {
   const [selected, setSelected] = useState(0);
   const phase = phases[selected];
+  const reduceMotion = useReducedMotion();
+  const { scrollY } = useScroll();
+  const branchY = useTransform(scrollY, [0, 900], [0, 120]);
+  const introY = useTransform(scrollY, [0, 700], [0, -16]);
+  const mapY = useTransform(scrollY, [0, 900], [0, -24]);
 
   return (
     <Layout fixedBlossoms={false}>
       <TopNav />
       <main className="sessions-v2" id="top" lang="de">
-        <div className="sessions-v2-branch" aria-hidden="true"><img src={branch} alt="" /></div>
+        <motion.div className="sessions-v2-branch" aria-hidden="true" style={{ y: reduceMotion ? 0 : branchY }}><img src={branch} alt="" /></motion.div>
         <div className="sessions-v2-content">
+          <motion.div style={{ y: reduceMotion ? 0 : introY }}>
           <GlassPanel className="sessions-v2-intro">
             <h1 className="heading-xl">Die zehn Sitzungen im Überblick</h1>
             <div className="separator" aria-hidden="true" />
@@ -29,8 +36,10 @@ export function TenSessionsV2() {
             </div>
             <a className="sessions-v2-text-link" href="#entdecken">Den Weg entdecken <ArrowDown size={17} aria-hidden="true" /></a>
           </GlassPanel>
+          </motion.div>
 
           <section className="sessions-v2-explore" id="entdecken" aria-label="Die vier Phasen der Sitzungen">
+            <motion.div style={{ y: reduceMotion ? 0 : mapY }}>
             <GlassPanel className="sessions-v2-map">
               <nav className="sessions-v2-nav" aria-label="Phasen auswählen">
                 {phases.map((item, index) => (
@@ -61,9 +70,10 @@ export function TenSessionsV2() {
                 <button type="button" onClick={() => setSelected(selected + 1)} disabled={selected === phases.length - 1}>Nächste Phase <ArrowRight size={17} aria-hidden="true" /></button>
               </div>
               <div className="sessions-v2-cta">
-                <button className="gradient-button" type="button" disabled><span className="gradient-button-content">Buche deine Zehn Schritte in flexiblen Paketen</span></button>
+                <button className="gradient-button" type="button" disabled><span className="gradient-button-content">Wähle dein 10-Schritte-Paket</span></button>
               </div>
             </GlassPanel>
+            </motion.div>
           </section>
         </div>
       </main>
