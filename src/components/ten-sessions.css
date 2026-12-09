@@ -1,0 +1,58 @@
+.ten-sessions {
+  position: relative;
+  padding: calc(var(--nav-height) + var(--nav-gap) + 4rem) var(--page-gutter) 6rem;
+}
+.ten-sessions-branch { position: absolute; top: 3rem; left: 0; width: 55%; pointer-events: none; opacity: .8; }
+.ten-sessions-branch img { width: 100%; height: auto; }
+.ten-sessions-hero { position: relative; max-width: 720px; margin-left: auto; }
+.ten-sessions-range { color: #704249; font-family: var(--font-body); font-size: .9rem; font-weight: 600; }
+.ten-sessions-lead { max-width: 34rem; font-size: 1.15rem; }
+.ten-sessions-link { display: inline-flex; gap: .75rem; align-items: center; margin-top: 2rem; color: #704249; font-family: var(--font-body), sans-serif; font-weight: 600; text-decoration: none; border-bottom: 1px solid currentColor; padding-bottom: .3rem; }
+.ten-sessions-link:hover { color: #a56971; }
+.ten-sessions a:focus-visible, .ten-sessions summary:focus-visible { outline: 2px solid #88565b; outline-offset: 4px; }
+.ten-sessions-overview, .ten-sessions-phases, .ten-sessions-closing { position: relative; max-width: 1100px; margin: 6rem auto 0; }
+.ten-sessions-overview-panel, .ten-sessions-phase-panel { max-width: none; }
+.ten-sessions-section-heading { max-width: 42rem; margin-bottom: 2.5rem; }
+.ten-sessions-phase-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 3rem; }
+.ten-sessions-phase-card { min-height: 110px; padding: 1.25rem 0; border-top: 1px solid rgba(112,66,73,.25); color: var(--text-primary); text-decoration: none; display: grid; grid-template-columns: 2.5rem 1fr auto; gap: 1rem; align-items: start; }
+.ten-sessions-phase-card:hover .ten-sessions-card-arrow { transform: translate(3px, 3px); }
+.ten-sessions-card-number, .ten-sessions-phase-number { font-family: var(--font-heading); color: #88565b; font-size: 2rem; line-height: 1; }
+.ten-sessions-card-body { display: grid; gap: .4rem; }
+.ten-sessions-card-body strong { font-family: var(--font-heading); font-size: 1.35rem; font-weight: 500; line-height: 1.3; }
+.ten-sessions-card-arrow { color: #704249; margin-top: .25rem; transition: transform .2s ease; }
+.ten-sessions-phases { display: grid; gap: 1.5rem; }
+.ten-sessions-phases section, .ten-sessions-overview { scroll-margin-top: 7rem; }
+.ten-sessions-phase-header { display: grid; grid-template-columns: 4rem 1fr; gap: 1.5rem; max-width: 740px; }
+.ten-sessions-phase-header .heading-lg { margin-top: .35rem; }
+.ten-sessions-phase-number { font-size: 3rem; }
+.ten-sessions-details { margin: 2rem 0 0 5.5rem; border-top: 1px solid rgba(112,66,73,.2); }
+.ten-sessions-details details { border-bottom: 1px solid rgba(112,66,73,.2); }
+.ten-sessions-details summary { display: grid; grid-template-columns: 9rem 1fr 1.5rem; gap: 1rem; align-items: center; padding: 1.2rem 0; cursor: pointer; list-style: none; }
+.ten-sessions-details summary::-webkit-details-marker { display: none; }
+.ten-sessions-detail-number { color: #704249; font-family: var(--font-body); font-size: .9rem; font-weight: 600; }
+.ten-sessions-detail-title { font-family: var(--font-heading); font-size: 1.3rem; }
+.ten-sessions-detail-icon { position: relative; width: 1rem; height: 1rem; }
+.ten-sessions-detail-icon::before, .ten-sessions-detail-icon::after { content: ''; position: absolute; background: #88565b; top: 50%; left: 0; width: 1rem; height: 1px; }
+.ten-sessions-detail-icon::after { transform: rotate(90deg); }
+details[open] .ten-sessions-detail-icon::after { transform: none; }
+.ten-sessions-details details > p { max-width: 42rem; padding: 0 2rem 1.5rem 10rem; }
+.ten-sessions-closing { max-width: 850px; }
+.ten-sessions-closing-copy { display: grid; gap: 1rem; max-width: 44rem; }
+@media (max-width: 800px) {
+  .ten-sessions-branch { width: 75%; opacity: .35; }
+  .ten-sessions-overview, .ten-sessions-phases, .ten-sessions-closing { margin-top: 4rem; }
+}
+@media (max-width: 520px) {
+  .ten-sessions { padding-top: calc(var(--nav-height) + var(--nav-gap) + 2rem); }
+  .ten-sessions-phase-grid { grid-template-columns: 1fr; }
+  .ten-sessions-phase-card { min-height: 0; padding: 1.2rem 0; }
+  .ten-sessions-card-body strong { font-size: 1.2rem; }
+  .ten-sessions-phase-header { grid-template-columns: 1fr; gap: 1rem; }
+  .ten-sessions-details { margin-left: 0; }
+  .ten-sessions-details summary { grid-template-columns: 1fr 1.5rem; gap: .3rem 1rem; }
+  .ten-sessions-detail-number { grid-column: 1; }
+  .ten-sessions-detail-title { grid-column: 1; }
+  .ten-sessions-detail-icon { grid-column: 2; grid-row: 1 / 3; }
+  .ten-sessions-details details > p { padding: 0 1.5rem 1.5rem 0; }
+}
+@media (prefers-reduced-motion: reduce) { .ten-sessions-card-arrow { transition: none; } }

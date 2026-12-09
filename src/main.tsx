@@ -35,7 +35,13 @@ const Page = routeMap[path] ?? App;
 
 const root = createRoot(document.getElementById("root")!);
 
-if ((import.meta.env.DEV || voucherPagesVisible || voucherChristmasSalesEnabled) && path === '/weihnachtsangebot') {
+if (path === '/zehn-schritte') {
+  document.title = 'Die zehn Sitzungen im Überblick | loslasszen';
+  document.querySelector('link[rel="canonical"]')?.setAttribute('href', 'https://loslasszen.de/zehn-schritte');
+  void import('./components/TenSessionsV2').then(({ TenSessionsV2 }) => {
+    root.render(<TenSessionsV2 />);
+  });
+} else if ((import.meta.env.DEV || voucherPagesVisible || voucherChristmasSalesEnabled) && path === '/weihnachtsangebot') {
   document.title = 'Weihnachtsgutschein für Körperarbeit in Eberswalde | loslasszen';
   document.querySelector('link[rel="canonical"]')?.setAttribute('href', 'https://loslasszen.de/weihnachtsangebot');
   void import('./components/ChristmasVoucherPage').then(({ ChristmasVoucherPage }) => {
