@@ -1,4 +1,7 @@
 .sessions-v2 { position: relative; font-family: var(--font-body), sans-serif; }
+/* Vorübergehend fixiert: Bei längerer Seite diese Regel entfernen und das
+   ursprüngliche position: sticky der intro-sticky-stage wieder verwenden. */
+.sessions-v2 .branch-scene-stage { position: fixed; inset: 0; width: 100%; }
 .sessions-v2-content { position: relative; z-index: 20; width: min(calc(100% - 2 * var(--page-gutter)), 1160px); margin: 0 auto; padding: calc(var(--nav-height) + var(--nav-gap) + 3rem) 0 7rem; }
 .sessions-v2-intro { margin-left: auto; max-width: 665px; }
 .sessions-v2-lead { display: grid; gap: 1rem; max-width: 32rem; }
