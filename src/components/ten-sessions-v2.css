@@ -33,7 +33,7 @@
 .sessions-v2-controls > span { font-size: .8rem; color: #60575a; }
 .sessions-v2 button:focus-visible, .sessions-v2 a:focus-visible { outline: 2px solid var(--accent-color); outline-offset: 4px; }
 .sessions-v2-cta { display: flex; justify-content: center; padding-top: 1.5rem; }
-.sessions-v2-cta .gradient-button { width: 100%; max-width: 100%; height: auto; min-height: 52px; padding: .8rem 1.5rem; }
+.sessions-v2-cta .gradient-button { width: 100%; max-width: 100%; }
 .sessions-v2-cta .gradient-button-content { white-space: normal; text-align: center; }
 @media (max-width: 800px) {
   .sessions-v2-explore { margin-top: 3rem; }

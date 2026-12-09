@@ -11,9 +11,10 @@ interface GradientButtonProps {
     target?: string;
     rel?: string;
     onClick?: () => void;
+    disabled?: boolean;
 }
 
-export function GradientButton({ children, className, href, target, rel, onClick }: GradientButtonProps) {
+export function GradientButton({ children, className, href, target, rel, onClick, disabled = false }: GradientButtonProps) {
     const elementRef = useRef<HTMLButtonElement | HTMLAnchorElement>(null);
     const enterTimeoutRef = useRef<number | null>(null);
     const lastPointerRef = useRef<{ x: number; y: number } | null>(null);
@@ -133,6 +134,7 @@ export function GradientButton({ children, className, href, target, rel, onClick
         <button
             ref={elementRef as React.RefObject<HTMLButtonElement>}
             onClick={onClick}
+            disabled={disabled}
             {...commonProps}
         >
             {content}

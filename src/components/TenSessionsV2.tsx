@@ -4,6 +4,7 @@ import { motion, useReducedMotion, useScroll, useTransform } from 'motion/react'
 import { phases } from './TenSessionsPage';
 import { Footer } from './Footer';
 import { GlassPanel } from './GlassPanel';
+import { GradientButton } from './GradientButton';
 import { BranchScene } from './BranchScene';
 import { Layout } from './Layout';
 import { TopNav } from './TopNav';
@@ -69,7 +70,7 @@ export function TenSessionsV2() {
                 <button type="button" onClick={() => setSelected(selected + 1)} disabled={selected === phases.length - 1}>Nächste Phase <ArrowRight size={17} aria-hidden="true" /></button>
               </div>
               <div className="sessions-v2-cta">
-                <button className="gradient-button" type="button" disabled><span className="gradient-button-content">Wähle dein 10-Schritte-Paket</span></button>
+                <GradientButton disabled>Wähle dein 10-Schritte-Paket</GradientButton>
               </div>
             </GlassPanel>
             </motion.div>
