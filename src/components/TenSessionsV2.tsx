@@ -4,9 +4,9 @@ import { motion, useReducedMotion, useScroll, useTransform } from 'motion/react'
 import { phases } from './TenSessionsPage';
 import { Footer } from './Footer';
 import { GlassPanel } from './GlassPanel';
+import { BranchScene } from './BranchScene';
 import { Layout } from './Layout';
 import { TopNav } from './TopNav';
-import branch from '../assets/branch-transparent.webp';
 import './ten-sessions-v2.css';
 
 const phaseNames = ['Raum schaffen', 'Die Mitte finden', 'Kopf und Körper', 'Integration'];
@@ -16,7 +16,6 @@ export function TenSessionsV2() {
   const phase = phases[selected];
   const reduceMotion = useReducedMotion();
   const { scrollY } = useScroll();
-  const branchY = useTransform(scrollY, [0, 900], [0, 120]);
   const introY = useTransform(scrollY, [0, 700], [0, -16]);
   const mapY = useTransform(scrollY, [0, 900], [0, -24]);
 
@@ -24,7 +23,7 @@ export function TenSessionsV2() {
     <Layout fixedBlossoms={false}>
       <TopNav />
       <main className="sessions-v2" id="top" lang="de">
-        <motion.div className="sessions-v2-branch" aria-hidden="true" style={{ y: reduceMotion ? 0 : branchY }}><img src={branch} alt="" /></motion.div>
+        <BranchScene>
         <div className="sessions-v2-content">
           <motion.div style={{ y: reduceMotion ? 0 : introY }}>
           <GlassPanel className="sessions-v2-intro">
@@ -76,6 +75,7 @@ export function TenSessionsV2() {
             </motion.div>
           </section>
         </div>
+        </BranchScene>
       </main>
       <Footer />
     </Layout>
