@@ -1,5 +1,4 @@
 .sessions-v2 { position: relative; font-family: var(--font-body), sans-serif; }
-.branch-scene-stage { --branch-visible-left-edge: 5vw; }
 .sessions-v2-content { position: relative; z-index: 20; width: min(calc(100% - 2 * var(--page-gutter)), 1160px); margin: 0 auto; padding: calc(var(--nav-height) + var(--nav-gap) + 3rem) 0 7rem; }
 .sessions-v2-intro { margin-left: auto; max-width: 665px; }
 .sessions-v2-lead { display: grid; gap: 1rem; max-width: 32rem; }
