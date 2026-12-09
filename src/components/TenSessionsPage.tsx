@@ -19,11 +19,11 @@ export const phases = [
   },
   {
     range: 'Sitzungen 4–6', title: 'Becken und Kern organisieren',
-    description: 'Beine, Rücken, Bauch, Psoas, Rotatoren, Kreuzbein und Steißbein werden in Beziehung zum Becken betrachtet. Es geht um Stabilität aus der Mitte heraus.',
+    description: 'Wir arbeiten an den Verbindungen unterhalb und oberhalb des Beckens sowie an seiner Beweglichkeit. Sitzung 4 und 5 müssen innerhalb einer Woche stattfinden.',
     sessions: [
-      { number: 'Sitzung 4', title: 'Beckenbasis', text: 'Die Details zu dieser Sitzung folgen.' },
-      { number: 'Sitzung 5', title: 'Beckenbasis', text: 'Die Details zu dieser Sitzung folgen.' },
-      { number: 'Sitzung 6', title: 'Beckenbasis', text: 'Die Details zu dieser Sitzung folgen.' },
+      { number: 'Sitzung 4', title: 'Unterhalb des Beckens', text: 'Die Verbindungen von Beinen und Rücken zum Becken stehen im Fokus. Das bereitet die Arbeit oberhalb des Beckens vor.' },
+      { number: 'Sitzung 5', title: 'Oberhalb des Beckens', text: 'Körpermitte und Lendenbereich folgen auf Sitzung 4. Ziel sind Beweglichkeit im Becken und ein Gefühl von Aufrichtung.' },
+      { number: 'Sitzung 6', title: 'Rotatoren', text: 'Die Muskeln für die Drehbewegung der Hüfte sowie Beine, Becken und Kreuzbein werden für ein leichteres Zusammenspiel betrachtet.' },
     ],
   },
   {
