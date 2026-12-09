@@ -19,9 +19,11 @@ export const phases = [
   },
   {
     range: 'Sitzungen 4–6', title: 'Becken und Kern organisieren',
-    description: 'Becken, Kreuzbein und tiefer liegende Strukturen rücken in den Mittelpunkt. Es geht um Stabilität aus der Mitte heraus.',
+    description: 'Beine, Rücken, Bauch, Psoas, Rotatoren, Kreuzbein und Steißbein werden in Beziehung zum Becken betrachtet. Es geht um Stabilität aus der Mitte heraus.',
     sessions: [
-      { number: 'Sitzungen 4–6', title: 'Beckenbasis', text: 'Beine, Rücken, Bauch, Psoas, Rotatoren, Kreuzbein und Steißbein werden in Beziehung zum Becken betrachtet.' },
+      { number: 'Sitzung 4', title: 'Beckenbasis', text: 'Die Details zu dieser Sitzung folgen.' },
+      { number: 'Sitzung 5', title: 'Beckenbasis', text: 'Die Details zu dieser Sitzung folgen.' },
+      { number: 'Sitzung 6', title: 'Beckenbasis', text: 'Die Details zu dieser Sitzung folgen.' },
     ],
   },
   {
