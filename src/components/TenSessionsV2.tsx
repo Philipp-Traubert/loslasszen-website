@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import { ArrowDown, ArrowLeft, ArrowRight } from 'lucide-react';
 import { motion, useReducedMotion, useScroll, useTransform } from 'motion/react';
 import { phases } from './TenSessionsPage';
@@ -14,11 +14,24 @@ const phaseNames = ['Raum schaffen', 'Die Mitte finden', 'Kopf und Körper', 'In
 
 export function TenSessionsV2() {
   const [selected, setSelected] = useState(0);
+  const sessionListRef = useRef<HTMLDivElement>(null);
+  const scrollToSession = useRef(false);
   const phase = phases[selected];
   const reduceMotion = useReducedMotion();
   const { scrollY } = useScroll();
   const introY = useTransform(scrollY, [0, 700], [0, -16]);
   const mapY = useTransform(scrollY, [0, 900], [0, -24]);
+
+  useLayoutEffect(() => {
+    if (!scrollToSession.current) return;
+    scrollToSession.current = false;
+    sessionListRef.current?.scrollIntoView({ block: 'start', behavior: 'instant' });
+  }, [selected]);
+
+  const nextPhase = () => {
+    scrollToSession.current = window.matchMedia('(max-width: 800px)').matches;
+    setSelected(selected + 1);
+  };
 
   return (
     <Layout fixedBlossoms={false}>
@@ -55,7 +68,7 @@ export function TenSessionsV2() {
                   <h3 className="heading-lg">{phase.title}</h3>
                   <p className="text-body">{phase.description}</p>
                 </div>
-                <div className="sessions-v2-session-list">
+                <div className="sessions-v2-session-list" ref={sessionListRef}>
                   {phase.sessions.map(session => (
                     <article className="sessions-v2-session" key={session.number}>
                       <p className="sessions-v2-session-number">{session.number}</p>
@@ -67,7 +80,7 @@ export function TenSessionsV2() {
               <div className="sessions-v2-controls">
                 <button type="button" onClick={() => setSelected(selected - 1)} disabled={selected === 0}><ArrowLeft size={17} aria-hidden="true" /> Vorherige Phase</button>
                 <span>Phase {selected + 1} von {phases.length}</span>
-                <button type="button" onClick={() => setSelected(selected + 1)} disabled={selected === phases.length - 1}>Nächste Phase <ArrowRight size={17} aria-hidden="true" /></button>
+                <button type="button" onClick={nextPhase} disabled={selected === phases.length - 1}>Nächste Phase <ArrowRight size={17} aria-hidden="true" /></button>
               </div>
               <div className="sessions-v2-cta">
                 <GradientButton disabled>Wähle dein 10-Schritte-Paket</GradientButton>
