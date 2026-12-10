@@ -28,9 +28,9 @@ export const phases = [
   },
   {
     range: 'Sitzung 7', title: 'Kopf und Körper verbinden',
-    description: 'Nacken, Gesicht, Mundraum, Schädel und Schultern kommen in den Blick. Der Kopf darf leichter über dem Körper ruhen.',
+    description: 'Dieser Schritt ist dem Nacken und Kopf gewidmet und „setzt den Kopf wieder richtig auf den Körper“.',
     sessions: [
-      { number: 'Sitzung 7', title: 'Kopf und Nacken', text: 'Nacken, Gesicht, Mundraum, Schädel und Schultern stehen im Mittelpunkt. Die Arbeit erkundet, wie Kopf und Körper leichter zusammenfinden können.' },
+      { number: 'Sitzung 7', title: 'Kopf und Nacken', text: 'Nacken, Gesicht, Mundraum, Schädel und Schultern stehen im Mittelpunkt. In dieser Sitzung werden Kopf und Körper zueinander ausgerichtet und in Verbindung gebracht.' },
     ],
   },
   {
