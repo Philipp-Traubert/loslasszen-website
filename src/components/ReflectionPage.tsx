@@ -147,7 +147,7 @@ export function ReflectionPage() {
               transition={{ duration: reducedMotion ? 0 : .3, ease: [0.22, 1, 0.36, 1] }}>
               <div>
                 <label htmlFor="reflection-answer" className="reflection-label">{questions[step]}</label>
-                <div className="reflection-input-row">
+                <div className={`reflection-input-row${answers[step] ? '' : ' is-empty'}`}>
                   <textarea ref={sizeAnswer} autoFocus id="reflection-answer" rows={3} value={answers[step]} onChange={(event) => { sizeAnswer(event.currentTarget); setAnswers((current) => current.map((answer, index) => index === step ? event.target.value : answer)); }} />
                 </div>
                 <div className="reflection-controls">

@@ -6,7 +6,9 @@
 .reflection-intro .text-body { max-width: 38rem; margin-bottom: 1.15rem; }
 .reflection-time { margin: 2rem 0 1.4rem; color: #704249; font-size: .95rem; }
 .reflection-privacy { max-width: 38rem; margin-top: 1.8rem; color: #594d4e; font-size: .85rem; line-height: 1.6; }
-.reflection-input-row { display: flex; align-items: stretch; margin-top: 1.5rem; }
+.reflection-input-row { position: relative; display: flex; align-items: stretch; margin-top: 1.5rem; }
+.reflection-input-row.is-empty:not(:focus-within)::before { content: ''; position: absolute; top: .15em; left: 0; width: 1px; height: 1.2em; background: #704249; pointer-events: none; animation: reflection-caret 1.2s ease-in-out infinite; }
+@keyframes reflection-caret { 0%, 35% { opacity: 1; } 65%, 100% { opacity: 0; } }
 .reflection-progress-track { position: absolute; z-index: 2; top: 10%; left: -1px; width: 2px; height: 80%; overflow: hidden; border-radius: 2px; background: rgba(231,81,114,.18); }
 .reflection-progress-track span { display: block; width: 100%; background: #e75172; transition: height .4s ease; }
 .reflection-label { display: block; max-width: 39rem; font-family: var(--font-heading); font-size: clamp(1.45rem, 3vw, 2.15rem); line-height: 1.35; color: var(--text-primary); }
@@ -34,5 +36,5 @@
 .reflection-enter { animation: reflection-enter .45s cubic-bezier(.16,1,.3,1) both; }
 @keyframes reflection-enter { from { opacity: .3; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
 @media (max-width: 600px) { .reflection { align-items: flex-start; padding-top: calc(var(--nav-height) + var(--nav-gap) + 2rem); } .reflection-branch { width: 95vw; opacity: .12; } .reflection-question, .reflection-question > div { min-height: 380px; } }
-@media (prefers-reduced-motion: reduce) { .reflection-enter { animation: none; } .reflection-progress-track span { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .reflection-enter, .reflection-input-row.is-empty:not(:focus-within)::before { animation: none; } .reflection-progress-track span { transition: none; } }
 @media print { .top-nav, .reflection-branch, .reflection-export, .reflection-privacy, .reflection-back, .viewport-paper-texture, .paper-texture { display: none !important; } .reflection { display: block; min-height: 0; padding: 0; } .reflection-panel, .reflection-panel .glass-panel-content { width: 100%; max-width: none; margin: 0; padding: 0; background: none; box-shadow: none; } .reflection-summary > div { break-inside: avoid; } }
