@@ -14,8 +14,8 @@ const phaseNames = ['Raum schaffen', 'Die Mitte finden', 'Kopf und Körper', 'In
 
 export function TenSessionsV2() {
   const [selected, setSelected] = useState(0);
-  const sessionListRef = useRef<HTMLDivElement>(null);
-  const scrollToSession = useRef(false);
+  const phaseIntroRef = useRef<HTMLDivElement>(null);
+  const scrollToPhase = useRef(false);
   const phase = phases[selected];
   const reduceMotion = useReducedMotion();
   const { scrollY } = useScroll();
@@ -23,13 +23,13 @@ export function TenSessionsV2() {
   const mapY = useTransform(scrollY, [0, 900], [0, -24]);
 
   useLayoutEffect(() => {
-    if (!scrollToSession.current) return;
-    scrollToSession.current = false;
-    sessionListRef.current?.scrollIntoView({ block: 'start', behavior: 'instant' });
+    if (!scrollToPhase.current) return;
+    scrollToPhase.current = false;
+    phaseIntroRef.current?.scrollIntoView({ block: 'start', behavior: 'instant' });
   }, [selected]);
 
   const nextPhase = () => {
-    scrollToSession.current = window.matchMedia('(max-width: 800px)').matches;
+    scrollToPhase.current = window.matchMedia('(max-width: 800px)').matches;
     setSelected(selected + 1);
   };
 
@@ -63,12 +63,12 @@ export function TenSessionsV2() {
                 ))}
               </nav>
               <div className="sessions-v2-phase" aria-live="polite" aria-atomic="true">
-                <div className="sessions-v2-phase-intro">
+                <div className="sessions-v2-phase-intro" ref={phaseIntroRef}>
                   <span className="sessions-v2-phase-count">{phase.range}</span>
                   <h3 className="heading-lg">{phase.title}</h3>
                   <p className="text-body">{phase.description}</p>
                 </div>
-                <div className="sessions-v2-session-list" ref={sessionListRef}>
+                <div className="sessions-v2-session-list">
                   {phase.sessions.map(session => (
                     <article className="sessions-v2-session" key={session.number}>
                       <p className="sessions-v2-session-number">{session.number}</p>
