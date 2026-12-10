@@ -35,7 +35,12 @@ const Page = routeMap[path] ?? App;
 
 const root = createRoot(document.getElementById("root")!);
 
-if (path === '/zehn-schritte') {
+if (path === '/nachspueren') {
+  document.title = 'Zeit zum Nachspüren | loslasszen';
+  void import('./components/ReflectionPage').then(({ ReflectionPage }) => {
+    root.render(<ReflectionPage />);
+  });
+} else if (path === '/zehn-schritte') {
   document.title = 'Die zehn Sitzungen im Überblick | loslasszen';
   document.querySelector('link[rel="canonical"]')?.setAttribute('href', 'https://loslasszen.de/zehn-schritte');
   void import('./components/TenSessionsV2').then(({ TenSessionsV2 }) => {
