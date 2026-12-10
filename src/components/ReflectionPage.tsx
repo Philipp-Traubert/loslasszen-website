@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Download, Mail, Printer } from 'lucide-react';
+import { ArrowDown, ArrowLeft, ArrowUp, Download, Mail, Printer } from 'lucide-react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { GradientButton } from './GradientButton';
 import { GlassPanel } from './GlassPanel';
@@ -104,7 +104,7 @@ export function ReflectionPage() {
               <p className="text-body">Nimm dir zu Hause noch einen Moment, um nachzuspüren und wahrzunehmen, wie es dir geht. Vielleicht fällt dir etwas auf, vielleicht auch nicht. Beides ist willkommen.</p>
               <p className="text-body">Die Fragen sind eine Einladung. Du kannst sie beantworten oder überspringen. Deine Notizen sind für dich bestimmt.</p>
               <p className="reflection-time">Etwa 3–5 Minuten · 6 Fragen</p>
-              <GradientButton onClick={() => move(0)}>Beginnen <ArrowRight size={18} aria-hidden="true" /></GradientButton>
+              <GradientButton onClick={() => move(0)}>Beginnen</GradientButton>
               <p className="reflection-privacy">Deine Antworten bleiben während der Eingabe in diesem Browserfenster. Sie werden nicht an die Website gesendet und gehen beim Schließen verloren.</p>
             </div>
           ) : (
