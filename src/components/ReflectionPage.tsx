@@ -3,6 +3,7 @@ import { ArrowDown, ArrowLeft, ArrowUp, Download, Mail, Printer } from 'lucide-r
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { GradientButton } from './GradientButton';
 import { GlassPanel } from './GlassPanel';
+import { Footer } from './Footer';
 import { Layout } from './Layout';
 import { TopNav } from './TopNav';
 import branch from '../assets/branch-transparent.webp';
@@ -163,6 +164,7 @@ export function ReflectionPage() {
           )}
         </GlassPanel>
       </main>
+      <Footer />
     </Layout>
   );
 }
