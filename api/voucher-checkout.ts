@@ -53,7 +53,11 @@ async function checkout(req: Request) {
     });
     return url ? Response.json({ url }, { headers: { 'Cache-Control': 'no-store' } }) : reply(409);
   } catch (error) {
-    console.error('Voucher checkout failed', error instanceof Error ? error.name : 'Unknown');
+    if (error instanceof Stripe.errors.StripeError) {
+      console.error('Voucher checkout failed', error.type, error.statusCode, error.code, error.param, error.requestId);
+    } else {
+      console.error('Voucher checkout failed', error instanceof Error && error.message === 'Checkout mismatch' ? 'Checkout mismatch' : 'Internal error');
+    }
     return reply(503);
   }
 }
