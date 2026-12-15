@@ -1,4 +1,5 @@
-import { voucherCheckoutUrl, voucherChristmasSalesEnabled } from '../voucher-checkout';
+import { useState } from 'react';
+import { christmasIntroCheckout, christmasReturningCheckout } from '../voucher-checkout';
 import { Footer } from './Footer';
 import { GlassPanel } from './GlassPanel';
 import { GradientButton } from './GradientButton';
@@ -10,9 +11,42 @@ import winterBranch from '../assets/branch-winter-candles.png';
 import './gift-voucher-section.css';
 import './christmas-voucher.css';
 
-export function ChristmasVoucherPage() {
-  const introCheckout = voucherChristmasSalesEnabled ? voucherCheckoutUrl('kennenlernen') : undefined;
+function ReturningCheckout() {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  return (
+    <form className="text-body" onSubmit={async event => {
+      event.preventDefault();
+      if (busy) return;
+      const email = new FormData(event.currentTarget).get('email');
+      setBusy(true);
+      setError('');
+      try {
+        const response = await fetch('/api/voucher-checkout', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email }),
+        });
+        if (response.ok) {
+          window.location.assign((await response.json()).url);
+          return;
+        }
+        setError(response.status === 409 ? 'Für diese E-Mail-Adresse gibt es bereits fünf Käufe oder offene Zahlungen. Offene Zahlungen verfallen nach 31 Minuten.'
+          : response.status === 403 ? 'Der Verkauf ist aktuell nur für den internen Test freigeschaltet.'
+          : 'Der Kauf ist derzeit nicht möglich. Bitte versuche es später erneut.');
+      } catch {
+        setError('Bitte prüfe deine Verbindung und versuche es erneut.');
+      }
+      setBusy(false);
+    }}>
+      <label>Deine E-Mail-Adresse für den Gutschein
+        <input style={{display:'block', padding:'10px 14px', margin:'8px 0 16px', width:'100%', maxWidth:400, border:'1px solid currentColor', borderRadius:12}} type="email" name="email" autoComplete="email" required maxLength={254} />
+      </label>
+      <button className="gradient-button" type="submit" disabled={busy}>{busy ? 'Stripe wird geöffnet …' : 'Weihnachtsgutschein jetzt kaufen'}</button>
+      {error && <p role="alert">{error}</p>}
+    </form>
+  );
+}
 
+export function ChristmasVoucherPage() {
   return (
     <Layout winterBlossoms>
       <TopNav hideBooking />
@@ -30,13 +64,11 @@ export function ChristmasVoucherPage() {
               <h3 className="heading-md christmas-subheading">Lass endlich los, was dein Körper schon zu lange trägt.</h3>
               <div className="separator" aria-hidden="true" />
               <div className="text-body christmas-copy">
-                <p>Schenke dir selbst oder einem anderen Menschen, der dir wichtig ist, Zeit zum Ankommen, Spüren und Loslassen.</p>
-                <h2 className="heading-lg">Weihnachtsgutschein: Ankommen &amp; Vertiefen</h2>
-                <p>Eine Kennenlern-Sitzung und eine anschließende volle Körperarbeits-Sitzung.</p>
-                <p className="heading-lg christmas-price">Weihnachtspreis: 150 €</p>
-                <p>Wert: 180 €<br />Ersparnis: 30 €<br />Erhältlich bis 23.12.2026</p>
-                <p>Der Gutschein kann vom Käufer selbst genutzt oder verschenkt werden.</p>
-                <p className="gift-shop-detail">Maximal ein rabattierter Gutschein pro Person oder Haushalt. Nicht mit anderen Rabatten kombinierbar.</p>
+                <h2 className="heading-lg">Kennenlern-Gutschein für 60 € mit Weihnachts-Weiterführungsbonus!</h2>
+                <p>60 Minuten Körperarbeit in Eberswalde. Für dich selbst oder zum Verschenken.</p>
+                <p>Für Menschen, die meine Arbeit zum ersten Mal kennenlernen.</p>
+                <p><strong>Dein Weiterführungsbonus:</strong> Nach deiner ersten Sitzung erhältst du 20 € Anrechnung auf deine nächste Sitzung, wenn du sie innerhalb von 30 Tagen buchst. So kostet die zweite Sitzung einmalig 100 € statt 120 €.</p>
+                {christmasIntroCheckout && <GradientButton href={christmasIntroCheckout}>Kennenlern-Gutschein kaufen</GradientButton>}
               </div>
             </section>
 
@@ -95,29 +127,34 @@ export function ChristmasVoucherPage() {
                 <li>Termin über den Link auf dem Gutschein vereinbaren und den Gutscheincode eingeben.</li>
                 <li>Nach meiner Bestätigung zum Termin in Eberswalde ankommen.</li>
               </ol>
-              <p className="text-body christmas-followup">Nach der ersten Sitzung kann bei passendem Bedarf gemeinsam eine regelmäßige Begleitung vereinbart werden: eine Sitzung alle vier Wochen für 110 € pro Sitzung, bei einer Mindestlaufzeit von drei Monaten. Danach ist sie monatlich kündbar.</p>
+              <p className="text-body christmas-followup">Nach der Kennenlern-Sitzung erhältst du den Weiterführungsbonus per E-Mail. Buche deine nächste Sitzung innerhalb von 30 Tagen, um ihn zu nutzen.</p>
             </section>
 
             <section aria-labelledby="christmas-faq-heading" className="christmas-rule gift-shop-how">
               <h2 id="christmas-faq-heading" className="heading-lg">Häufige Fragen</h2>
               <div className="text-body christmas-faq">
                 <details><summary>Wie lange ist der Gutschein gültig?</summary><p>Ein im Jahr 2026 gekaufter Gutschein ist bis zum 31.12.2029 einlösbar. Das genaue Datum steht auf dem Gutschein.</p></details>
-                <details><summary>Kann ich den Gutschein selbst nutzen oder verschenken?</summary><p>Ja. Du kannst ihn selbst nutzen oder vor der ersten Einlösung an eine andere Person weitergeben. Das Angebot gilt für neue und bestehende Kund:innen.</p></details>
-                <details><summary>Wie vereinbare ich einen Termin?</summary><p>Nach dem Kauf erhältst du den Gutschein per E-Mail. Über den Link darauf kannst du einen Termin anfragen und den Code eingeben. Der Termin ist verbindlich, sobald ich ihn bestätigt habe.</p></details>
-                <details><summary>Wie wird der Gutschein eingelöst?</summary><p>Er gilt für eine Kennenlern-Sitzung und eine anschließende volle Körperarbeits-Sitzung in Eberswalde. Die Einlösung erfolgt nach Terminvereinbarung und Verfügbarkeit. Eine Barauszahlung ist nicht möglich. Das Angebot ist nicht mit anderen Rabatten kombinierbar und auf einen rabattierten Gutschein pro Person oder Haushalt begrenzt.</p></details>
+                <details><summary>Kann ich den Gutschein selbst nutzen oder verschenken?</summary><p>Ja. Du kannst ihn selbst nutzen oder vor der ersten Einlösung an eine andere Person weitergeben. Der Kennenlern-Gutschein ist für Menschen, die zum ersten Mal zu mir kommen. Den Weihnachtsgutschein für Bestandskund:innen kannst du selbst nutzen oder verschenken.</p></details>
+                <details><summary>Wie vereinbare ich einen Termin?</summary><p>Nach dem Kauf erhältst du den Gutschein per E-Mail. Wähle „Termin mit Gutschein buchen“ und gib deinen Code ein. Für eine vollständig bezahlte Sitzung fällt keine Anzahlung an. Der Termin ist verbindlich, sobald ich ihn bestätigt habe.</p></details>
+                <details><summary>Wie wird der Gutschein eingelöst?</summary><p>Der Kennenlern-Gutschein gilt für eine Kennenlern-Sitzung. Der Weihnachtsgutschein für Bestandskund:innen gilt für eine volle Sitzung. Die Einlösung erfolgt nach Terminvereinbarung und Verfügbarkeit. Eine Barauszahlung ist nicht möglich. Der Weihnachtsgutschein für Bestandskund:innen ist auf fünf Gutscheine pro Person begrenzt.</p></details>
               </div>
-              <p className="gift-shop-detail text-body">Körperarbeit ersetzt keine medizinische oder psychotherapeutische Behandlung. Sie kann diese persönlich begleiten und ergänzen.</p>
             </section>
 
             <section aria-labelledby="christmas-alternative-heading" className="christmas-rule">
-              <h2 id="christmas-alternative-heading" className="heading-lg">Eine Alternative zum Kennenlernen</h2>
-              <p className="text-body christmas-copy">Die Kennenlern-Sitzung kostet 60 €. Sie ist für Menschen gedacht, die zum ersten Mal zu mir kommen, und kann ebenfalls als Gutschein verschenkt werden.</p>
-              {introCheckout && <GradientButton href={introCheckout}>Kennenlern-Gutschein jetzt kaufen</GradientButton>}
+              <h2 id="christmas-alternative-heading" className="heading-lg">Du kennst meine Arbeit bereits?</h2>
+              <p className="text-body christmas-copy">Weihnachtsgutschein im Wert von 120 € für 100 €. Für dich selbst oder zum Verschenken.</p>
+              <p className="text-body">Maximal fünf Gutscheine pro Person. Du kaufst jeweils einen Gutschein für 100 €.</p>
+              {christmasReturningCheckout ? (
+                <>
+                  {new URLSearchParams(location.search).has('zahlung') && <p role="status">Sobald Stripe die Zahlung bestätigt, erhältst du deinen Gutschein per E-Mail.</p>}
+                  <ReturningCheckout />
+                </>
+              ) : <p className="text-body">Der Online-Verkauf ist derzeit geschlossen.</p>}
             </section>
 
             <section className="christmas-rule" aria-labelledby="christmas-close-heading">
               <h2 id="christmas-close-heading" className="heading-lg">Zeit für Körperarbeit verschenken</h2>
-              <p className="text-body">Eine Kennenlern-Sitzung und eine anschließende volle Körperarbeits-Sitzung für 150 € statt 180 €. Das Weihnachtsangebot ist bis zum 23.12.2026 erhältlich.</p>
+              <p className="text-body">Ein Kennenlern-Gutschein für 60 € oder ein Weihnachtsgutschein für Bestandskund:innen für 100 €.</p>
             </section>
           </div>
         </GlassPanel>

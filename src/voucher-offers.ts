@@ -39,7 +39,12 @@ export const christmasVoucherOffer = {
   description: 'Eine Kennenlern-Sitzung und eine volle Körperarbeits-Sitzung.',
 } as const;
 
-export type VoucherOffer = (typeof voucherOffers)[number] | typeof christmasVoucherOffer;
+export const christmasReturningOffer = {
+  id: 'weihnachten-bestand', name: 'Weihnachtsgutschein', price: 100, intro: 0, standard: 1,
+  description: 'Eine volle Körperarbeits-Sitzung für Menschen, die meine Arbeit bereits kennen.',
+} as const;
+
+export type VoucherOffer = (typeof voucherOffers)[number] | typeof christmasVoucherOffer | typeof christmasReturningOffer;
 
 export function voucherSessionSummary({ intro, standard }: VoucherOffer) {
   if (intro && standard) return `${intro} Kennenlern-Sitzung + ${standard} ${standard === 1 ? 'volle Sitzung' : 'volle Sitzungen'}`;

@@ -1,8 +1,9 @@
 import { randomBytes } from 'node:crypto';
 import Stripe from 'stripe';
-import { christmasVoucherOffer, voucherOffers } from '../src/voucher-offers.js';
+import { christmasReturningOffer, christmasVoucherOffer, voucherOffers } from '../src/voucher-offers.js';
 import { voucherDb } from '../vouchers/store.js';
-import { voucherEmail, voucherEmailFrom, voucherReplyTo } from '../vouchers/email.js';
+import { voucherEmail } from '../vouchers/email.js';
+import { sendVoucherEmail } from '../vouchers/resend.js';
 
 function id(value: string | { id: string } | null) {
   return typeof value === 'string' ? value : value?.id;
@@ -21,7 +22,7 @@ async function handleWebhook(req: Request) {
   try {
     const body = Buffer.from(await req.arrayBuffer());
     if (body.length > 1024 * 1024) return new Response(null, { status: 413 });
-    event = stripe.webhooks.constructEvent(body, signature, webhookSecret);
+    event = await stripe.webhooks.constructEventAsync(body, signature, webhookSecret);
   } catch {
     return new Response(null, { status: 400 });
   }
@@ -55,13 +56,22 @@ export default { fetch: handleWebhook };
 
 async function issueVoucher(stripe: Stripe, session: Stripe.Checkout.Session, issuedAt: Date) {
   const link = id(session.payment_link);
-  if (!link) return;
+  const returning = !link && session.metadata?.offer === 'weihnachten-bestand';
+  if (!link && !returning) return;
+  if (returning) {
+    const [order] = await voucherDb()`SELECT checkout_id FROM voucher_christmas_checkouts WHERE checkout_id = ${session.id}`;
+    if (!order) throw new Error('Unknown voucher checkout');
+  }
   const paymentLinks = JSON.parse(process.env.VOUCHER_STRIPE_LINK_IDS || '{}') as Record<string, string>;
   if (process.env.VOUCHER_INTRO_PAYMENT_LINK_ID) paymentLinks.kennenlernen = process.env.VOUCHER_INTRO_PAYMENT_LINK_ID;
   if (Object.values(paymentLinks).filter(value => value === link).length > 1) throw new Error('Ambiguous voucher payment link');
-  const testOffer = paymentLinks.weihnachten_test === link;
+  const testOffer = !!link && paymentLinks.weihnachten_test === link;
   const christmasOffer = paymentLinks.weihnachten === link || testOffer;
-  const offer = christmasOffer ? christmasVoucherOffer : voucherOffers.find(item => paymentLinks[item.id] === link);
+  const christmasBonus = !!link && paymentLinks['weihnachten-kennenlernen'] === link;
+  const offer = returning ? christmasReturningOffer
+    : christmasBonus ? voucherOffers.find(item => item.id === 'kennenlernen')
+    : christmasOffer ? christmasVoucherOffer
+    : voucherOffers.find(item => paymentLinks[item.id] === link);
   if (!offer) return;
   const intent = id(session.payment_intent);
   const buyer = session.customer_details?.email;
@@ -75,7 +85,6 @@ async function issueVoucher(stripe: Stripe, session: Stripe.Checkout.Session, is
   if (typeof payment.latest_charge !== 'object' || !payment.latest_charge) throw new Error('Missing charge');
   if (payment.latest_charge.amount_refunded > 0) return;
 
-  const sender = process.env.VOUCHER_EMAIL_FROM || voucherEmailFrom;
   const resendKey = process.env.RESEND_API_KEY;
   const origin = process.env.VOUCHER_SITE_ORIGIN;
   if (!resendKey || !origin) throw new Error('Missing voucher delivery configuration');
@@ -85,12 +94,12 @@ async function issueVoucher(stripe: Stripe, session: Stripe.Checkout.Session, is
   const year = Number(new Intl.DateTimeFormat('de-DE', { timeZone: 'Europe/Berlin', year: 'numeric' }).format(issuedAt));
   const validThrough = `${year + 3}-12-31`;
   await sql`
-    INSERT INTO vouchers (checkout_id, payment_intent, code, offer_id, intro_count, standard_count, issued_at, valid_through)
-    VALUES (${session.id}, ${intent}, ${code}, ${offer.id}, ${offer.intro}, ${offer.standard}, ${issuedAt}, ${validThrough})
+    INSERT INTO vouchers (checkout_id, payment_intent, code, offer_id, intro_count, standard_count, issued_at, valid_through, christmas_bonus_eligible)
+    VALUES (${session.id}, ${intent}, ${code}, ${offer.id}, ${offer.intro}, ${offer.standard}, ${issuedAt}, ${validThrough}, ${christmasBonus})
     ON CONFLICT (checkout_id) DO NOTHING
   `;
-  const [voucher] = await sql<{ code: string; valid_through: string; delivery_expired: boolean }[]>`
-    SELECT code, to_char(valid_through, 'DD.MM.YYYY') AS valid_through,
+  const [voucher] = await sql<{ code: string; valid_through: string; christmas_bonus_eligible: boolean; delivery_expired: boolean }[]>`
+    SELECT code, christmas_bonus_eligible, to_char(valid_through, 'DD.MM.YYYY') AS valid_through,
       delivery_started_at < now() - interval '23 hours' AS delivery_expired
     FROM vouchers WHERE checkout_id = ${session.id} AND delivery_id IS NULL
     AND NOT EXISTS (SELECT 1 FROM voucher_refunds WHERE payment_intent = ${intent})
@@ -100,23 +109,11 @@ async function issueVoucher(stripe: Stripe, session: Stripe.Checkout.Session, is
 
   const url = new URL(`/gutschein/${offer.id}`, origin);
   url.hash = voucher.code;
-  const email = await fetch('https://api.resend.com/emails', {
-    method: 'POST',
-    headers: {
-      Authorization: `Bearer ${resendKey}`,
-      'Content-Type': 'application/json',
-      'Idempotency-Key': `loslasszen-voucher/${session.id}`,
-    },
-    body: JSON.stringify({
-      from: sender,
-      reply_to: voucherReplyTo,
-      to: [buyer],
-      ...voucherEmail({ offer, code: voucher.code, validThrough: voucher.valid_through, url: url.href, logoUrl: new URL('/email/loslasszen-logo.png', origin).href, darkLogoUrl: new URL('/email/loslasszen-logo-white.png', origin).href }),
-    }),
-    signal: AbortSignal.timeout(8000),
-  });
-  if (!email.ok) throw new Error('Voucher delivery failed');
-  const delivery = await email.json() as { id?: string };
-  if (!delivery.id) throw new Error('Missing email delivery id');
-  await sql`UPDATE vouchers SET delivery_id = ${delivery.id} WHERE checkout_id = ${session.id}`;
+  const deliveryId = await sendVoucherEmail(buyer, `loslasszen-voucher/${session.id}`, voucherEmail({
+    offer, christmasBonus: voucher.christmas_bonus_eligible, code: voucher.code,
+    validThrough: voucher.valid_through, url: url.href,
+    logoUrl: new URL('/email/loslasszen-logo.png', origin).href,
+    darkLogoUrl: new URL('/email/loslasszen-logo-white.png', origin).href,
+  }));
+  await sql`UPDATE vouchers SET delivery_id = ${deliveryId} WHERE checkout_id = ${session.id}`;
 }

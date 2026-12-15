@@ -23,10 +23,6 @@ export function voucherCheckoutUrl(id: VoucherOffer['id']) {
   return stripePaymentUrl(paymentLinks[id]);
 }
 
-export function voucherChristmasCheckoutUrl() {
-  return stripePaymentUrl(import.meta.env.VITE_VOUCHER_STRIPE_CHRISTMAS_URL);
-}
-
 const bookingLinks: Record<VoucherSession, string | undefined> = {
   kennenlernen: import.meta.env.VITE_VOUCHER_CAL_INTRO_URL,
   sitzung: import.meta.env.VITE_VOUCHER_CAL_STANDARD_URL,
@@ -47,9 +43,14 @@ export const voucherSalesEnabled = import.meta.env.VITE_VOUCHER_SALES_ENABLED ==
   && Boolean(voucherBookingUrl('kennenlernen') && voucherBookingUrl('sitzung'))
   && voucherBookingUrl('kennenlernen') !== voucherBookingUrl('sitzung');
 
-export const voucherChristmasSalesEnabled = import.meta.env.VITE_VOUCHER_SALES_ENABLED === 'true'
+const intro = stripePaymentUrl(import.meta.env.VITE_VOUCHER_STRIPE_CHRISTMAS_INTRO_URL);
+const christmasOpen = import.meta.env.VITE_VOUCHER_SALES_ENABLED === 'true'
   && Date.now() < Date.parse('2026-12-23T23:00:00Z')
-  && Boolean(voucherChristmasCheckoutUrl() && voucherCheckoutUrl('kennenlernen'))
-  && voucherChristmasCheckoutUrl() !== voucherCheckoutUrl('kennenlernen')
-  && Boolean(voucherBookingUrl('kennenlernen') && voucherBookingUrl('sitzung'))
   && voucherBookingUrl('kennenlernen') !== voucherBookingUrl('sitzung');
+
+export const christmasIntroCheckout = christmasOpen && voucherBookingUrl('kennenlernen') && !checkouts.includes(intro)
+  ? intro : undefined;
+export const christmasReturningCheckout = import.meta.env.VITE_VOUCHER_RETURNING_ENABLED === 'true'
+  && Date.now() < Date.parse('2026-12-23T23:00:00Z')
+  && Boolean(voucherBookingUrl('sitzung'));
+export const voucherChristmasSalesEnabled = Boolean(christmasIntroCheckout || christmasReturningCheckout);
