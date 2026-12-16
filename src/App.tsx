@@ -47,12 +47,12 @@ export default function App() {
   }, []);
 
   const petalStyle = {
-    '--petal-offset-y': `${petalOffsetY + window.innerHeight * 0.07}px`,
+    '--petal-offset-y': `calc(${petalOffsetY}px + 7vh)`,
   } as CSSProperties;
 
   return (
     <Layout fixedBackground fixedBlossoms={false}>
-      <TopNav />
+      <TopNav isHomePage />
 
       <div className="landing-page-flow" id="top">
         <div className="petal-overlay petal-overlay--back" aria-hidden="true" style={petalStyle}>
@@ -99,11 +99,11 @@ export default function App() {
                   <SereneReveal delay={1000} scrollDelay={200}>
                     <div className="text-body">
                       <ul className="pl-6 list-bullet">
-                        <li>Ganzheitliche, nicht-medizinische Körperarbeit in Eberswalde.</li>
-                        <li>Für Menschen, die bereit sind, ihre Schmerzen loszulassen.</li>
-                        <li>Entspannung und Ausrichtung des Gewebes.</li>
-                        <li>Sicherer und unterstützender Raum für alles was da ist.</li>
-                        <li>Sitzungen dauern 60 Minuten.</li>
+                        <li>Ganzheitliche, nicht-medizinische Körperarbeit mit Philipp Traubert.</li>
+                        <li>Schillerstraße 3, 16225 Eberswalde</li>
+                        <li><a className="session-link" href="/kennenlernen">Kennenlern-Sitzung</a> <span className="session-price">60&nbsp;Minuten · 60&nbsp;€</span></li>
+                        <li><a className="session-link" href="/sitzung">Reguläre Sitzung</a> <span className="session-price">60&nbsp;Minuten · 120&nbsp;€</span></li>
+                        <li><a className="session-link" href="/zehn-schritte">Die zehn Sitzungen im Überblick</a></li>
                       </ul>
                     </div>
                   </SereneReveal>
@@ -159,7 +159,7 @@ export default function App() {
                 <SereneReveal delay={560} scrollDelay={130}>
                   <div className="cta-section cta-section-secondary cta-section-no-divider">
                     <GradientButton href="/sitzung">
-                      Neugierig? Hier erfährst du mehr
+                      Ablauf und Preise der Sitzung
                     </GradientButton>
                   </div>
                 </SereneReveal>

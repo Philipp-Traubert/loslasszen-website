@@ -7,13 +7,12 @@ const COLLAPSE_BREAKPOINT = '(max-width: 980px)';
 const DOCK_ON_SCROLL_Y = 64;
 const UNDOCK_ON_SCROLL_Y = 20;
 
-export function TopNav({ hideBooking = false }: { hideBooking?: boolean } = {}) {
+export function TopNav({ hideBooking = false, isHomePage = false }: { hideBooking?: boolean; isHomePage?: boolean } = {}) {
     const [docked, setDocked] = useState(false);
     const [compactNav, setCompactNav] = useState(false);
     const [menuOpen, setMenuOpen] = useState(false);
     const scrollFrame = useRef<number | null>(null);
     const dockedRef = useRef(false);
-    const isHomePage = window.location.pathname.replace(/\/+$/, '') === '' || window.location.pathname.replace(/\/+$/, '') === '/';
 
     useEffect(() => {
         const updateDockedState = () => {
@@ -68,7 +67,7 @@ export function TopNav({ hideBooking = false }: { hideBooking?: boolean } = {}) 
     return (
         <nav className={`top-nav ${docked ? 'top-nav-docked' : ''} ${compactNav ? 'top-nav-compact' : 'top-nav-wide'} ${menuOpen ? 'top-nav-menu-open' : ''}`}>
             <a href="/#top" className="top-nav-logo-container" aria-label="Zur Startseite springen">
-                <img src={logo} alt="Loslassen Logo" className="top-nav-logo" />
+                <img src={logo} alt="loslasszen Logo" className="top-nav-logo" />
             </a>
 
             <div className="top-nav-items">

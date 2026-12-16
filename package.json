@@ -66,7 +66,8 @@
       },
       "scripts": {
             "dev": "vite",
-            "build": "vite build",
+            "build": "vite build && vite build --ssr scripts/prerender.tsx --outDir node_modules/.loslasszen-ssr --emptyOutDir && node node_modules/.loslasszen-ssr/prerender.js",
+            "preview": "vite preview",
             "matomo:check": "node scripts/check-matomo.mjs"
       }
 }

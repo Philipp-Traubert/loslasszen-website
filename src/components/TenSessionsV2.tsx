@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ArrowDown, ArrowLeft, ArrowRight } from 'lucide-react';
 import { motion, useReducedMotion, useScroll, useTransform } from 'motion/react';
 import { phases } from './TenSessionsPage';
@@ -16,20 +16,20 @@ export function TenSessionsV2() {
   const [selected, setSelected] = useState(0);
   const phaseIntroRef = useRef<HTMLDivElement>(null);
   const scrollToPhase = useRef(false);
-  const phase = phases[selected];
+
   const reduceMotion = useReducedMotion();
   const { scrollY } = useScroll();
   const introY = useTransform(scrollY, [0, 700], [0, -16]);
   const mapY = useTransform(scrollY, [0, 900], [0, -24]);
 
-  useLayoutEffect(() => {
+  useEffect(() => {
     if (!scrollToPhase.current) return;
     scrollToPhase.current = false;
     phaseIntroRef.current?.scrollIntoView({ block: 'start', behavior: 'instant' });
   }, [selected]);
 
   const nextPhase = () => {
-    scrollToPhase.current = window.matchMedia('(max-width: 800px)').matches;
+    scrollToPhase.current = window.matchMedia('(max-width: 1024px)').matches;
     setSelected(selected + 1);
   };
 
@@ -62,21 +62,23 @@ export function TenSessionsV2() {
                   </button>
                 ))}
               </nav>
-              <div className="sessions-v2-phase" aria-live="polite" aria-atomic="true">
-                <div className="sessions-v2-phase-intro" ref={phaseIntroRef}>
-                  <span className="sessions-v2-phase-count">{phase.range}</span>
-                  <h3 className="heading-lg">{phase.title}</h3>
-                  <p className="text-body">{phase.description}</p>
-                </div>
-                <div className="sessions-v2-session-list">
-                  {phase.sessions.map(session => (
-                    <article className="sessions-v2-session" key={session.number}>
-                      <p className="sessions-v2-session-number">{session.number}</p>
-                      <div><h4>{session.title}</h4><p className="text-body">{session.text}</p></div>
-                    </article>
-                  ))}
+              {phases.map((phase, index) => (
+                <div className="sessions-v2-phase" aria-live="polite" aria-atomic="true" key={phase.title} hidden={index !== selected}>
+                  <div className="sessions-v2-phase-intro" ref={index === selected ? phaseIntroRef : undefined}>
+                    <span className="sessions-v2-phase-count">{phase.range}</span>
+                    <h3 className="heading-lg">{phase.title}</h3>
+                    <p className="text-body">{phase.description}</p>
+                  </div>
+                  <div className="sessions-v2-session-list">
+                    {phase.sessions.map(session => (
+                      <article className="sessions-v2-session" key={session.number}>
+                        <p className="sessions-v2-session-number">{session.number}</p>
+                        <div><h4>{session.title}</h4><p className="text-body">{session.text}</p></div>
+                      </article>
+                    ))}
                 </div>
               </div>
+              ))}
               <div className="sessions-v2-controls">
                 <button type="button" onClick={() => setSelected(selected - 1)} disabled={selected === 0}><ArrowLeft size={17} aria-hidden="true" /> Vorherige Phase</button>
                 <span>Phase {selected + 1} von {phases.length}</span>

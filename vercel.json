@@ -2,12 +2,22 @@
   "framework": "vite",
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
+  "cleanUrls": true,
+  "trailingSlash": false,
+  "redirects": [
+    { "source": "/:path*", "has": [{ "type": "host", "value": "loslasszen.de" }], "destination": "https://www.loslasszen.de/:path*", "permanent": true },
+    { "source": "/kostenlos", "destination": "/kennenlernen", "permanent": true }
+  ],
   "headers": [
     { "source": "/weihnachtsangebot", "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }] },
-    { "source": "/gutscheine", "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }] }
+    { "source": "/gutscheine", "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }] },
+    { "source": "/gutschein/:id", "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }] },
+    { "source": "/nachspueren", "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }] }
   ],
   "rewrites": [
-    { "source": "/api/(.*)", "destination": "/api/$1" },
-    { "source": "/(.*)", "destination": "/index.html" }
+    { "source": "/nachspueren", "destination": "/private" },
+    { "source": "/gutschein/:id", "destination": "/private" },
+    { "source": "/visitenkarte", "destination": "/private" },
+    { "source": "/f/:code([0-9]{1,4})", "destination": "/private" }
   ]
 }

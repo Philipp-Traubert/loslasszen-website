@@ -198,13 +198,31 @@ function devGoogleReviewsPlugin(env: Record<string, string>): Plugin {
 }
 
 // ─── Vite config ──────────────────────────────────────────────────────────────
-export default defineConfig(({ mode }) => {
+export default defineConfig(({ mode, isPreview }) => {
   // Load ALL env vars (no prefix restriction) so non-VITE_ keys are accessible
   // inside the dev-server plugin.  These are NOT forwarded to the browser.
   const env = loadEnv(mode, process.cwd(), '');
 
   return {
-    plugins: [react(), splitVendorChunkPlugin(), devGoogleReviewsPlugin(env)],
+    appType: isPreview ? 'mpa' : 'spa',
+    preview: {
+      open: false,
+      proxy: {
+        '^/api/google-reviews$': { target: 'https://www.loslasszen.de', changeOrigin: true },
+      },
+    },
+    plugins: [{
+      name: 'preview-private-pages',
+      configurePreviewServer(server) {
+        server.middlewares.use((req, _res, next) => {
+          const path = req.url?.split('?')[0] ?? '';
+          if (/^\/(nachspueren|visitenkarte|kostenlos|f\/\d{1,4}|gutschein\/[^/]+)\/?$/.test(path)) {
+            req.url = '/private.html';
+          }
+          next();
+        });
+      },
+    }, react(), splitVendorChunkPlugin(), devGoogleReviewsPlugin(env)],
     resolve: {
       extensions: ['.js', '.jsx', '.ts', '.tsx', '.json'],
       alias: {
