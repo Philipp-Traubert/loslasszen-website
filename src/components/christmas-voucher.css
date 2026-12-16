@@ -58,6 +58,23 @@
 .christmas-voucher .christmas-price { display: flex; align-items: baseline; gap: 1rem; }
 .christmas-voucher .christmas-price .heading-lg { margin: 0; }
 .christmas-voucher .gradient-button { margin-top: var(--spacing-4); }
+.christmas-voucher .christmas-email {
+  display: block;
+  width: min(100%, 400px);
+  margin-top: var(--spacing-3);
+  padding: 9px 0;
+  border: 0;
+  border-bottom: 1px solid currentColor;
+  border-radius: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+}
+.christmas-voucher .christmas-email::placeholder { color: currentColor; opacity: .7; }
+.christmas-voucher .christmas-email:focus {
+  outline: 2px solid transparent;
+  box-shadow: 0 1px currentColor;
+}
 .christmas-voucher .christmas-rule { border-top: 1px solid var(--border-color); padding-top: var(--spacing-8); }
 .christmas-voucher .christmas-quote { max-width: 65ch; margin-bottom: var(--spacing-4); }
 .christmas-voucher .christmas-quote footer { margin-top: var(--spacing-3); font-size: .9rem; }

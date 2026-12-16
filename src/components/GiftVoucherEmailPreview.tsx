@@ -1,7 +1,7 @@
 import { bonusEmail } from '../../vouchers/bonus-email';
 import { useState } from 'react';
 import { voucherEmail, voucherEmailFrom, voucherReplyTo } from '../../vouchers/email';
-import { voucherOffers } from '../voucher-offers';
+import { christmasReturningOffer, voucherOffers } from '../voucher-offers';
 import { GlassPanel } from './GlassPanel';
 import '../styles/gift-vouchers.css';
 
@@ -9,7 +9,7 @@ export function GiftVoucherEmailPreview() {
   const [offerId, setOfferId] = useState(new URLSearchParams(location.search).get('angebot') || 'sitzung');
   const [theme, setTheme] = useState('light dark');
   const christmasBonus = offerId === 'weihnachten-kennenlernen';
-  const offer = voucherOffers.find(item => item.id === (christmasBonus ? 'kennenlernen' : offerId)) ?? voucherOffers[0];
+  const offer = [christmasReturningOffer, ...voucherOffers].find(item => item.id === (christmasBonus ? 'kennenlernen' : offerId)) ?? voucherOffers[0];
   const details = {
     code: 'MUSTER-NICHT-EINLOESBAR', validThrough: '31.12.2029',
     url: new URL(`/gutschein/${offer.id}`, window.location.origin).href,
@@ -27,6 +27,7 @@ export function GiftVoucherEmailPreview() {
           <p className="text-body">Lokales Muster. Es wird keine E-Mail versendet.</p>
           <p className="text-body">Von: {voucherEmailFrom}<br />Antworten an: {voucherReplyTo}<br />Betreff: {email.subject}</p>
           <label className="text-body">Angebot: <select value={offerId} onChange={event => setOfferId(event.target.value)}>
+            <option value="weihnachten-bestand">Weihnachten · Volle Sitzung</option>
             <option value="weihnachten-kennenlernen">Weihnachten · Kennenlern-Gutschein</option>
             <option value="bonus">Weihnachten · 20 € Bonus</option>
             {voucherOffers.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}

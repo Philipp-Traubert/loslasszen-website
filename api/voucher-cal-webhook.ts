@@ -8,6 +8,22 @@ const dateFormat = new Intl.DateTimeFormat('de-DE', {
   timeZone: 'Europe/Berlin', dateStyle: 'long', timeStyle: 'short',
 });
 
+async function declineBooking(uid: string, key: string, reason: string) {
+  const response = await fetch(`https://api.cal.com/v2/bookings/${uid}/decline`, {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${key}`,
+      'cal-api-version': '2026-02-25',
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      reason: `Danke für deine Anfrage. ${reason} Bitte prüfe deinen Gutscheincode. Wenn du meinst, dass dein Gutschein funktionieren müsste, schreib mir bitte an ${voucherReplyTo}. Herzliche Grüße, Philipp · loslasszen`,
+    }),
+    signal: AbortSignal.timeout(6000),
+  });
+  if (!response.ok || (await response.json()).status !== 'success') throw new Error('Cal.com decline failed');
+}
+
 async function handleCal(req: Request) {
   if (req.method !== 'POST') return reply(405);
   const secret = process.env.VOUCHER_CAL_WEBHOOK_SECRET;
@@ -36,28 +52,74 @@ async function handleCal(req: Request) {
 
   try {
     const sql = voucherDb();
-    const result = await sql.begin(async tx => {
+    const key = process.env.VOUCHER_CAL_API_KEY;
+    const decision = await sql.begin(async tx => {
       const [request] = await tx`
         INSERT INTO voucher_cal_requests (uid, rejected) VALUES (${uid}, ${rejected})
         ON CONFLICT (uid) DO UPDATE SET rejected = voucher_cal_requests.rejected OR excluded.rejected
-        RETURNING rejected, notice_id
+        RETURNING rejected, notice_id, auto_decline, decline_reason, received_at
       `;
-      if (request.rejected) {
+      if (rejected) {
         await tx`DELETE FROM voucher_redemptions WHERE booking_id = ${uid} AND session_type = 'sitzung'`;
         return;
       }
       if (request.notice_id) return;
-      if (!/^LLZ(?:-[A-F0-9]{5}){4}$/.test(code)) return false;
-      const [row] = await tx`SELECT reserve_voucher_session(${code}, 'sitzung', ${uid}) AS accepted`;
-      return Boolean(row.accepted);
+      if (request.auto_decline) return { result: 'decline', reason: request.decline_reason, received: request.received_at };
+      if (request.rejected) return;
+      // An unexpected webhook format is not evidence of an invalid voucher.
+      if (typeof raw !== 'string') return { result: 'manual' };
+      let reason = 'Ich konnte den eingegebenen Gutscheincode nicht finden.';
+      if (/^LLZ(?:-[A-F0-9]{5}){4}$/.test(code)) {
+        const [row] = await tx`SELECT reserve_voucher_session(${code}, 'sitzung', ${uid}) AS accepted`;
+        if (row.accepted) return { result: 'paid' };
+        const [voucher] = await tx`
+          SELECT valid_through < (now() AT TIME ZONE 'Europe/Berlin')::date AS expired,
+            standard_count, EXISTS (SELECT 1 FROM voucher_refunds r WHERE r.payment_intent = v.payment_intent) AS refunded
+          FROM vouchers v WHERE code = ${code}
+        `;
+        if (voucher) {
+          if (voucher.refunded) reason = 'Für diesen Gutschein wurde eine Erstattung erfasst.';
+          else if (voucher.expired) reason = 'Dieser Gutschein ist abgelaufen.';
+          else if (!voucher.standard_count) reason = 'Dieser Gutschein gilt für eine andere Sitzungsart.';
+          else reason = 'Alle vollen Sitzungen dieses Gutscheins sind bereits reserviert oder eingelöst.';
+        }
+      }
+      if (!key) return { result: 'manual' };
+      // Keep the decision across retries, even if another booking releases the code.
+      await tx`UPDATE voucher_cal_requests SET auto_decline = true, decline_reason = ${reason} WHERE uid = ${uid}`;
+      return { result: 'decline', reason, received: request.received_at };
     });
-    if (result === undefined) return reply(204);
-    const subject = result ? 'Terminanfrage · Bereits bezahlt' : 'Terminanfrage · Gutschein nicht bestätigt';
-    const when = dateFormat.format(start);
+    if (!decision) return reply(204);
+    const { result, reason, received } = decision;
+    if (result === 'decline') {
+      // Serialize duplicates by booking. A failed Resend retry only needs the email.
+      const notify = await sql.begin(async tx => {
+        const [row] = await tx`SELECT rejected, notice_id FROM voucher_cal_requests WHERE uid = ${uid} FOR UPDATE`;
+        if (row.notice_id) return false;
+        if (!row.rejected) {
+          if (!key) throw new Error('Cal.com key missing');
+          await declineBooking(uid, key, reason);
+          await tx`UPDATE voucher_cal_requests SET rejected = true WHERE uid = ${uid}`;
+        }
+        return true;
+      });
+      if (!notify) return reply(204);
+    }
+    const subject = result === 'paid' ? 'Terminanfrage · Bereits bezahlt'
+      : result === 'decline' ? 'Terminanfrage abgelehnt · Gutschein nicht einlösbar'
+      : 'Terminanfrage · Gutschein nicht bestätigt';
+    const requested = Date.parse(event.createdAt);
+    const when = result === 'decline'
+      ? `Einlöseversuch am ${dateFormat.format(Number.isFinite(requested) ? requested : new Date(received))} Uhr (Berlin) · Gewünschter Termin am ${dateFormat.format(start)}`
+      : dateFormat.format(start);
     const name = payload.attendees?.[0]?.name;
-    const guest = typeof name === 'string' ? name.replace(/[\r\n<>]/g, ' ').trim().slice(0, 100) : '';
-    const status = result
+    const email = result === 'decline' ? payload.attendees?.[0]?.email : undefined;
+    const guest = [name, email].filter(value => typeof value === 'string')
+      .map(value => value.replace(/[\r\n<>]/g, ' ').trim().slice(0, 254)).join(' · ') || 'Unbekannt';
+    const status = result === 'paid'
       ? 'Gutschein für eine volle Sitzung reserviert. Gutscheinwert 120 €. Offener Betrag 0 €. Prüfe den Termin und bestätige ihn in Cal.com.'
+      : result === 'decline'
+      ? `Cal.com hat die Anfrage abgelehnt. ${reason} Du musst nichts weiter tun.`
       : 'Bitte nicht bestätigen. Der Code fehlt, ist ungültig, erstattet oder bereits eingelöst. Prüfe die Anfrage in Cal.com.';
     const text = `${subject}\n\n${when} Uhr (Berlin) · 60 Minuten\nName: ${guest}\nBuchung ${uid}\n\n${status}\nhttps://app.cal.com/bookings/upcoming`;
     const id = await sendVoucherEmail(process.env.VOUCHER_HOST_EMAIL || voucherReplyTo, `voucher-request/${uid}`, {

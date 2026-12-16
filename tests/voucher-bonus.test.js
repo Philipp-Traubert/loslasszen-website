@@ -40,8 +40,19 @@ Object.assign(process.env, {
 });
 const originalFetch = globalThis.fetch;
 const messages = [];
+const declines = [];
+let calFailure = false;
 let fail = false;
 globalThis.fetch = async (url, opts) => {
+  if (url.startsWith('https://api.cal.com/')) {
+    expect(opts.method).toBe('POST');
+    expect(opts.headers.Authorization).toBe('Bearer cal_fixture');
+    expect(opts.headers['cal-api-version']).toBe('2026-02-25');
+    expect(JSON.parse(opts.body).reason).toContain('Gutscheincode');
+    expect(JSON.parse(opts.body).reason).toContain('jetzt@loslasszen.de');
+    declines.push(url);
+    return calFailure ? new Response(null, {status: 503}) : Response.json({status: 'success'});
+  }
   expect(url).toBe('https://api.resend.com/emails');
   messages.push({ key: opts.headers['Idempotency-Key'], ...JSON.parse(opts.body) });
   return fail ? new Response(null, { status: 500 }) : Response.json({ id: 'mail-' + messages.length });
@@ -127,15 +138,20 @@ test('signed payment, attendance, Resend retry, bonus booking and refund', async
 });
 
 test('paid Christmas voucher, signed Cal.com request, single reservation, rejection and refund', async () => {
+  process.env.VOUCHER_CAL_API_KEY = 'cal_fixture';
   await db.exec(await readFile(new URL('../vouchers/schema.sql', import.meta.url), 'utf8'));
   await purchase('returning', 'plink_returning');
   const mail = messages.at(-1);
   expect(mail.text).toContain('/gutschein/weihnachten-bestand#');
   expect(mail.text).toContain('Du musst nichts anzahlen');
+  expect(mail.html).toContain('https://example.org/email/branch.png');
+  expect(mail.html).not.toContain('branch.webp');
+  expect(mail.html).toContain('bgcolor="#faf9f6"');
+  expect(mail.html).toContain(':root > body.email-background .email-card');
   const code = mail.text.match(/LLZ(?:-[A-F0-9]{5}){4}/)[0];
   const request = async (uid, { key = token, eventTypeId = 8297812, value = code, triggerEvent = 'BOOKING_REQUESTED' } = {}) => {
-    const body = JSON.stringify({ triggerEvent, payload: {
-      uid, eventTypeId, attendees: [{ name: 'Test <iframe>' }], length: 60, startTime: '2027-01-05T13:00:00Z',
+    const body = JSON.stringify({ triggerEvent, createdAt: '2026-12-16T08:13:00Z', payload: {
+      uid, eventTypeId, attendees: [{ name: 'Test <iframe>', email: 'gast@example.org' }], length: 60, startTime: '2027-01-05T13:00:00Z',
       responses: { gutscheincode: { value } },
     } });
     const signature = createHmac('sha256', key).update(body).digest('hex');
@@ -156,8 +172,18 @@ test('paid Christmas voucher, signed Cal.com request, single reservation, reject
   expect(messages.at(-1).text).toContain('Name: Test');
   expect(await request('a')).toBe(204);
   expect(messages).toHaveLength(initial + 1);
+  expect(declines).toHaveLength(0);
   expect(await request('b')).toBe(204);
-  expect(messages.at(-1).text).toContain('nicht bestätigen');
+  expect(messages.at(-1).text).toContain('nichts weiter tun');
+  expect(messages.at(-1).text).toContain('gast@example.org');
+  expect(messages.at(-1).text).toContain('09:13');
+  expect(messages.at(-1).text).toContain('14:00');
+  expect(messages.at(-1).text).toContain('reserviert oder eingelöst');
+  expect(messages.at(-1).text).not.toContain(code);
+  expect(await request('b', {triggerEvent:'BOOKING_REJECTED'})).toBe(204);
+  expect(await request('b')).toBe(204);
+  expect(declines).toEqual(['https://api.cal.com/v2/bookings/b/decline']);
+  expect(messages).toHaveLength(initial + 2);
   expect(await request('a', {triggerEvent:'BOOKING_REJECTED'})).toBe(204);
   expect(await request('a')).toBe(204);
   expect(await request('c')).toBe(204);
@@ -165,10 +191,28 @@ test('paid Christmas voucher, signed Cal.com request, single reservation, reject
   await sql`INSERT INTO voucher_refunds (payment_intent) VALUES ('pi_returning')`;
   expect(await request('c', {triggerEvent:'BOOKING_REJECTED'})).toBe(204);
   expect(await request('d')).toBe(204);
+  expect(messages.at(-1).text).toContain('Erstattung');
+  expect(messages.at(-1).subject).toContain('abgelehnt');
+  const before = messages.length;
+  calFailure = true;
+  expect(await request('outage')).toBe(503);
+  expect(messages).toHaveLength(before);
+  calFailure = false;
+  fail = true;
+  expect(await request('outage')).toBe(503);
+  fail = false;
+  expect(await request('outage', {triggerEvent:'BOOKING_REJECTED'})).toBe(204);
+  expect(await request('outage')).toBe(204);
+  expect(messages.at(-1)).toEqual(messages.at(-2));
+  expect(declines.filter(url => url.includes('/outage/'))).toHaveLength(2);
+  const count = declines.length;
+  expect(await request('unknown', { value: null })).toBe(204);
+  expect(declines).toHaveLength(count);
   expect(messages.at(-1).subject).toContain('nicht bestätigt');
 });
 
 test('reject expired, invalid and intro-only codes and retry failed operator delivery', async () => {
+  process.env.VOUCHER_CAL_API_KEY = 'cal_fixture';
   await db.exec(await readFile(new URL('../vouchers/schema.sql', import.meta.url), 'utf8'));
   await purchase('stale', 'plink_returning');
   await purchase('introOnly', 'plink_normal');
@@ -187,8 +231,13 @@ test('reject expired, invalid and intro-only codes and retry failed operator del
   };
   for (const id of ['stale','introOnly','missing']) {
     expect(await send(id)).toBe(204);
-    expect(messages.at(-1).subject).toContain('nicht bestätigt');
+    expect(messages.at(-1).text).toContain({stale:'abgelaufen', introOnly:'andere Sitzungsart', missing:'nicht finden'}[id]);
+    expect(messages.at(-1).subject).toContain('abgelehnt');
+    expect(declines.at(-1)).toBe(`https://api.cal.com/v2/bookings/${id}/decline`);
   }
+  delete process.env.VOUCHER_CAL_API_KEY;
+  expect(await send('no-key')).toBe(204);
+  expect(messages.at(-1).subject).toContain('nicht bestätigt');
   fail = true;
   expect(await send('retry')).toBe(503);
   fail = false;

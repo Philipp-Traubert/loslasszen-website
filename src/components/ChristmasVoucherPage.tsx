@@ -37,9 +37,12 @@ function ReturningCheckout() {
       }
       setBusy(false);
     }}>
-      <label>Deine E-Mail-Adresse für den Gutschein
-        <input style={{display:'block', padding:'10px 14px', margin:'8px 0 16px', width:'100%', maxWidth:400, border:'1px solid currentColor', borderRadius:12}} type="email" name="email" autoComplete="email" required maxLength={254} />
-      </label>
+      <input
+        className="christmas-email"
+        aria-label="Deine E-Mail-Adresse für den Gutschein"
+        placeholder="Deine E-Mail-Adresse für den Gutschein"
+        type="email" name="email" autoComplete="email" required maxLength={254}
+      />
       <button className="gradient-button" type="submit" disabled={busy}>{busy ? 'Stripe wird geöffnet …' : 'Weihnachtsgutschein jetzt kaufen'}</button>
       {error && <p role="alert">{error}</p>}
     </form>
@@ -146,7 +149,7 @@ export function ChristmasVoucherPage() {
               <p className="text-body">Maximal fünf Gutscheine pro Person. Du kaufst jeweils einen Gutschein für 100 €.</p>
               {christmasReturningCheckout ? (
                 <>
-                  {new URLSearchParams(location.search).has('zahlung') && <p role="status">Sobald Stripe die Zahlung bestätigt, erhältst du deinen Gutschein per E-Mail.</p>}
+                  {new URLSearchParams(location.search).has('zahlung') && <p className="text-body" role="status">Sobald Stripe die Zahlung bestätigt, erhältst du deinen Gutschein per E-Mail.</p>}
                   <ReturningCheckout />
                 </>
               ) : <p className="text-body">Der Online-Verkauf ist derzeit geschlossen.</p>}
