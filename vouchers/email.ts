@@ -82,9 +82,9 @@ export function renderEmail({ code, validThrough, url, logoUrl, darkLogoUrl }: E
     @media only screen and (max-width: 600px) { .email-padding { padding: 24px !important; } }
   </style>
 </head>
-<body class="email-background" style="margin:0;padding:0;background:#faf8f5;color:#222222;font-family:'Tenor Sans',Arial,sans-serif;line-height:1.65;">
+<body class="email-background" style="margin:0;padding:0;background:#ffffff;color:#222222;font-family:'Tenor Sans',Arial,sans-serif;line-height:1.65;">
   <div style="display:none;max-height:0;overflow:hidden;mso-hide:all;">${escapeHtml(subject)}</div>
-  <table class="email-background" role="presentation" width="100%" cellspacing="0" cellpadding="0" bgcolor="#faf9f6" background="${paper}" style="color:#222222;background-color:#faf9f6;background-image:linear-gradient(rgba(255,255,255,.8),rgba(255,255,255,.8)),url('${branch}'),url('${paper}');background-position:center,left 145px,center;background-size:auto,620px auto,cover;background-repeat:no-repeat;">
+  <table class="email-background" role="presentation" width="100%" cellspacing="0" cellpadding="0" bgcolor="#ffffff" style="color:#222222;background-color:#ffffff;background-image:linear-gradient(to right,#fff 0%,rgba(255,255,255,0) 25%,rgba(255,255,255,0) 75%,#fff 100%),linear-gradient(to bottom,#fff 0%,rgba(255,255,255,0) 18%,rgba(255,255,255,0) 75%,#fff 100%),linear-gradient(rgba(255,255,255,.8),rgba(255,255,255,.8)),url('${branch}'),linear-gradient(rgba(255,255,255,.92),rgba(255,255,255,.92)),url('${paper}');background-position:center,center,center,left 145px,center,center;background-size:100% 100%,100% 100%,auto,620px auto,auto,cover;background-repeat:no-repeat;">
     <tr><td align="center" style="padding:24px 12px;">
       <table role="presentation" width="560" cellspacing="0" cellpadding="0" style="width:100%;max-width:560px;">
         <tr><td align="center" style="padding:0 0 20px;">
