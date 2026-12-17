@@ -196,74 +196,84 @@ export function FoundingOfferPage() {
                     </div>
                   </SereneReveal>
                 </div>
-
-                <SereneReveal delay={1680} scrollDelay={315}>
-                  <InlineReviewsCarousel />
-                </SereneReveal>
-
-                <div className="space-y-6">
-                  <SereneReveal delay={1700} scrollDelay={320}>
-                    <h2 className="heading-lg">Wichtige Hinweise &amp; Erwartungsrahmen</h2>
-                  </SereneReveal>
-
-                  <SereneReveal delay={1820} scrollDelay={350}>
-                    <div className="text-body space-y-4 paid-session-note-block">
-                      <p>
-                        Diese Arbeit zielt auf eine nachhaltige Ausrichtung des Körpers und das Lösen
-                        von Blockaden ab, die das freie Erleben von Körper und Geist eingeschränkt haben können. Erfahrungen sind individuell und können sich von Person zu Person
-                        unterscheiden. Emotionen können hochkommen. Jeder Mensch reagiert etwas anders auf die intensiven Momente auf dem Tisch.
-                      </p>
-                      <br></br>
-                      <p>
-                        Nach einer Sitzung kann es in manchen Fällen zu einer Erstverschlimmerung kommen, während sich der
-                        Körper neu sortiert. Dies ist allerdings nicht notwendig um spürbare und bleibende Verbesserung zu erfahren.
-                        Oft bringen scheinbar kleine, unauffällige Momente auf dem Tisch große Ergebnisse mit sich.
-                        Während es während der intensiven Arbeit zu schmerzhaften Momenten kommen kann, sind keine Schmerzen notwendig für direkt sichtbare Fortschritte in der Ausrichtung des Körpers.
-                      </p>
-                      <br></br>
-                      <p>
-                        Meine Arbeit ersetzt keine ärztliche oder psychotherapeutische Behandlung und
-                        ich kann keine bestimmten Wirkungen oder Heilerfolge zusichern.
-                        Nur du selbst kannst deinen Körper heilen und deine Schmerzen loslassen.
-                        Dabei unterstütze ich dich gerne durch den Raum dafür, angeleitete Atmung in wichtigen Momenten und die Arbeit an deinem Körper.
-                      </p>
-                    </div>
-                  </SereneReveal>
-                </div>
-
-                <div className="space-y-6">
-                  <SereneReveal delay={1960} scrollDelay={380}>
-                    <h2 className="heading-lg">Ort, Dauer &amp; Ausgleich</h2>
-                  </SereneReveal>
-
-                  <SereneReveal delay={2080} scrollDelay={410}>
-                    <div className="text-body">
-                      <ul className="pl-6 list-bullet">
-                        <li>Ort: Schillerstr. 3, 16225 Eberswalde</li>
-                        <li>Dauer: 60 Minuten</li>
-                        <li>Honorar: 60 € &amp; ehrliches Testimonial</li>
-                        <li>Zahlung: Anzahlung bei Buchung, Rest nach der Sitzung</li>
-                        <li>Umbuchung: Kostenfreie Umbuchung bis 24 Stunden vor dem Termin möglich.</li>
-                      </ul>
-                    </div>
-                  </SereneReveal>
-                </div>
-
-
-                <SereneReveal delay={2480} scrollDelay={500}>
-                  <div className="cta-section">
-                    <GradientButton
-                      href={bookingUrl}
-                      target="_blank"
-                      onClick={handleBookingClick}
-                    >
-                      Kennenlern-Sitzung jetzt buchen
-                    </GradientButton>
-                  </div>
-                </SereneReveal>
               </div>
             </GlassPanel>
           </div>
+        </section>
+
+        <section className="full-width-section" id="bewertungen">
+          <GlassPanel className="full-width-glass-panel">
+            <InlineReviewsCarousel />
+          </GlassPanel>
+        </section>
+
+        <section className="full-width-section">
+          <GlassPanel className="full-width-glass-panel">
+            <div className="space-y-6">
+              <SereneReveal delay={1700} scrollDelay={320}>
+                <h2 className="heading-lg">Wichtige Hinweise &amp; Erwartungsrahmen</h2>
+              </SereneReveal>
+
+              <SereneReveal delay={1820} scrollDelay={350}>
+                <div className="text-body space-y-4">
+                  <p>
+                    Diese Arbeit zielt auf eine nachhaltige Ausrichtung des Körpers und das Lösen
+                    von Blockaden ab, die das freie Erleben von Körper und Geist eingeschränkt haben können. Erfahrungen sind individuell und können sich von Person zu Person
+                    unterscheiden. Emotionen können hochkommen. Jeder Mensch reagiert etwas anders auf die intensiven Momente auf dem Tisch.
+                  </p>
+                  <br></br>
+                  <p>
+                    Nach einer Sitzung kann es in manchen Fällen zu einer Erstverschlimmerung kommen, während sich der
+                    Körper neu sortiert. Dies ist allerdings nicht notwendig um spürbare und bleibende Verbesserung zu erfahren.
+                    Oft bringen scheinbar kleine, unauffällige Momente auf dem Tisch große Ergebnisse mit sich.
+                    Während es während der intensiven Arbeit zu schmerzhaften Momenten kommen kann, sind keine Schmerzen notwendig für direkt sichtbare Fortschritte in der Ausrichtung des Körpers.
+                  </p>
+                  <br></br>
+                  <p>
+                    Meine Arbeit ersetzt keine ärztliche oder psychotherapeutische Behandlung und
+                    ich kann keine bestimmten Wirkungen oder Heilerfolge zusichern.
+                    Nur du selbst kannst deinen Körper heilen und deine Schmerzen loslassen.
+                    Dabei unterstütze ich dich gerne durch den Raum dafür, angeleitete Atmung in wichtigen Momenten und die Arbeit an deinem Körper.
+                  </p>
+                </div>
+              </SereneReveal>
+            </div>
+          </GlassPanel>
+        </section>
+
+        <section className="full-width-section">
+          <GlassPanel className="full-width-glass-panel">
+            <div className="space-y-6">
+              <SereneReveal delay={1960} scrollDelay={380}>
+                <h2 className="heading-lg">Ort, Dauer &amp; Ausgleich</h2>
+              </SereneReveal>
+
+              <SereneReveal delay={2080} scrollDelay={410}>
+                <div className="text-body">
+                  <ul className="pl-6 list-bullet">
+                    <li>Ort: Schillerstr. 3, 16225 Eberswalde</li>
+                    <li>Dauer: 60 Minuten</li>
+                    <li>Honorar: 60 € &amp; ehrliches Testimonial</li>
+                    <li>Zahlung: Anzahlung bei Buchung, Rest nach der Sitzung</li>
+                    <li>Umbuchung: Kostenfreie Umbuchung bis 24 Stunden vor dem Termin möglich.</li>
+                  </ul>
+                </div>
+              </SereneReveal>
+            </div>
+
+
+            <SereneReveal delay={2480} scrollDelay={500}>
+              <div className="cta-section">
+                <GradientButton
+                  href={bookingUrl}
+                  target="_blank"
+                  onClick={handleBookingClick}
+                >
+                  Kennenlern-Sitzung jetzt buchen
+                </GradientButton>
+              </div>
+            </SereneReveal>
+          </GlassPanel>
         </section>
       </div>
 
