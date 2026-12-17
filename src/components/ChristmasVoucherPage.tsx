@@ -67,10 +67,10 @@ export function ChristmasVoucherPage() {
               <h3 className="heading-md christmas-subheading">Lass endlich los, was dein Körper schon zu lange trägt.</h3>
               <div className="separator" aria-hidden="true" />
               <div className="text-body christmas-copy">
-                <h2 className="heading-lg">Kennenlern-Gutschein für 60 € mit Weihnachts-Weiterführungsbonus!</h2>
-                <p>60 Minuten Körperarbeit in Eberswalde. Für dich selbst oder zum Verschenken.</p>
+                <h2 className="heading-lg">60 Minuten Körperarbeit-Gutschein für 60 €. Wenn innerhalb von 30 Tagen eine weitere Sitzung gebucht wird, werden 20 € angerechnet.</h2>
+                <p>Für dich selbst oder zum Verschenken.</p>
                 <p>Für Menschen, die meine Arbeit zum ersten Mal kennenlernen.</p>
-                <p><strong>Dein Weiterführungsbonus:</strong> Jetzt 60 € Gutschein kaufen und 20 € Anrechnung auf die nächste Sitzung sichern, wenn du innerhalb von 30 Tagen buchst. So kostet die zweite Sitzung einmalig 100 € statt 120 €.</p>
+                <p>Diese Arbeit ist intensiv und nicht für Menschen gedacht, die nur eine oberflächliche Wellnessmassage suchen. Du solltest bereit sein, dich auf deinen Körper und den Prozess einzulassen.</p>
                 {christmasIntroCheckout && <GradientButton href={christmasIntroCheckout}>Weihnachtsgutschein kaufen</GradientButton>}
               </div>
             </section>
