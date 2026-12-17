@@ -100,6 +100,13 @@ CREATE TABLE IF NOT EXISTS cal_confirmation_delivery (
   PRIMARY KEY (uid, recipient_hash)
 );
 
+CREATE TABLE IF NOT EXISTS voucher_attendance_requests (
+  booking_id text PRIMARY KEY,
+  attendee_email text NOT NULL,
+  attendee_name text NOT NULL,
+  ends_at timestamptz NOT NULL
+);
+
 -- A slot is allocated before redirecting to Stripe. Only an expired checkout frees it.
 CREATE TABLE IF NOT EXISTS voucher_christmas_checkouts (
   checkout_id text PRIMARY KEY,

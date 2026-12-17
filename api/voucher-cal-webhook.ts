@@ -118,6 +118,7 @@ async function handleCal(req: Request) {
       ? `Einlöseversuch am ${dateFormat.format(Number.isFinite(requested) ? requested : new Date(received))} Uhr (Berlin) · Gewünschter Termin am ${dateFormat.format(start)}`
       : dateFormat.format(start);
     const name = payload.attendees?.[0]?.name;
+    const attendeeEmail = payload.attendees?.[0]?.email;
     const email = result === 'decline' ? payload.attendees?.[0]?.email : undefined;
     const guest = [name, email].filter(value => typeof value === 'string')
       .map(value => value.replace(/[\r\n<>]/g, ' ').trim().slice(0, 254)).join(' · ') || 'Unbekannt';
@@ -126,10 +127,26 @@ async function handleCal(req: Request) {
       : result === 'decline'
       ? `Cal.com hat die Anfrage abgelehnt. ${reason} Du musst nichts weiter tun.`
       : 'Bitte nicht bestätigen. Der Code fehlt, ist ungültig, erstattet oder bereits eingelöst. Prüfe die Anfrage in Cal.com.';
-    const text = `${subject}\n\n${when} Uhr (Berlin) · 60 Minuten\nName: ${guest}\nBuchung ${uid}\n\n${status}\nhttps://app.cal.com/bookings/upcoming`;
+    let attendanceLink = '';
+    const adminToken = process.env.VOUCHER_ADMIN_TOKEN;
+    if (result === 'paid' && sessionType === 'kennenlernen' && adminToken && adminToken.length >= 32
+      && typeof attendeeEmail === 'string' && /^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/.test(attendeeEmail)
+      && attendeeEmail.length <= 254) {
+      const [eligible] = await sql`SELECT v.christmas_bonus_eligible FROM vouchers v
+        JOIN voucher_redemptions r ON r.code = v.code WHERE r.booking_id = ${uid}`;
+      if (eligible?.christmas_bonus_eligible) {
+        const endsAt = new Date(start + 60 * 60 * 1000).toISOString();
+        await sql`INSERT INTO voucher_attendance_requests (booking_id, attendee_email, attendee_name, ends_at)
+          VALUES (${uid}, ${attendeeEmail.trim().toLowerCase()}, ${guest}, ${endsAt})
+          ON CONFLICT (booking_id) DO NOTHING`;
+        const signature = createHmac('sha256', adminToken).update('attendance/' + uid).digest('hex');
+        attendanceLink = new URL('/api/voucher-attendance?booking=' + encodeURIComponent(uid) + '&signature=' + signature, process.env.VOUCHER_SITE_ORIGIN).href;
+      }
+    }
+    const text = `${subject}\n\n${when} Uhr (Berlin) · 60 Minuten\nName: ${guest}\nBuchung ${uid}\n\n${status}\nhttps://app.cal.com/bookings/upcoming${attendanceLink ? '\n\nNach der Sitzung: Teilnahme bestätigen und Bonus senden\n' + attendanceLink : ''}`;
     const id = await sendVoucherEmail(process.env.VOUCHER_HOST_EMAIL || voucherReplyTo, `voucher-request/${uid}`, {
       subject, text,
-      html: `<h2>${subject}</h2><p>${when} Uhr (Berlin) · 60 Minuten<br>Name: ${guest.replace(/&/g, '&amp;')}<br>Buchung ${uid}</p><p>${status}</p><a href="https://app.cal.com/bookings/upcoming">Cal.com öffnen</a>`,
+      html: `<h2>${subject}</h2><p>${when} Uhr (Berlin) · 60 Minuten<br>Name: ${guest.replace(/&/g, '&amp;')}<br>Buchung ${uid}</p><p>${status}</p><a href="https://app.cal.com/bookings/upcoming">Cal.com öffnen</a>${attendanceLink ? `<p>Nach der Sitzung: <a href="${attendanceLink.replace(/&/g, '&amp;')}">Teilnahme bestätigen und Bonus senden</a></p>` : ''}`,
     });
     await sql`UPDATE voucher_cal_requests SET notice_id = ${id} WHERE uid = ${uid}`;
     return reply(204);

@@ -29,6 +29,7 @@ const checkout = (await import('../api/voucher-checkout.ts')).default;
 const webhook = (await import('../api/voucher-stripe-webhook.ts')).default;
 const cal = (await import('../api/voucher-cal-webhook.ts')).default;
 const confirmation = (await import('../api/cal-confirmation.ts')).default;
+const attendancePage = (await import('../api/voucher-attendance.ts')).default;
 const bonus = (await import('../api/voucher-bonus.ts')).default;
 
 const token = 'a'.repeat(48);
@@ -45,9 +46,11 @@ const originalFetch = globalThis.fetch;
 const messages = [];
 const declines = [];
 let calFailure = false;
+let bookingFixture;
 let fail = false;
 globalThis.fetch = async (url, opts) => {
   if (url.startsWith('https://api.cal.com/')) {
+    if (!opts.method) return bookingFixture ? Response.json({status:'success', data:bookingFixture}) : new Response(null, {status:503});
     expect(opts.method).toBe('POST');
     expect(opts.headers.Authorization).toBe('Bearer cal_fixture');
     expect(opts.headers['cal-api-version']).toBe('2026-02-25');
@@ -259,6 +262,37 @@ test('confirmed booking sends one styled email and rejects unsigned events', asy
   expect(messages.at(-1).to).toEqual(['guest@example.org']);
   expect(messages.at(-1).html).not.toContain('<Gast>');
   expect(messages.at(-1).text).toContain('cal.com/booking/booking-test');
+});
+
+test('attendance link requires a completed confirmed booking and sends once', async () => {
+  process.env.VOUCHER_CAL_INTRO_EVENT_ID = '12345';
+  process.env.VOUCHER_CAL_INTRO_WEBHOOK_SECRET = 'b'.repeat(48);
+  process.env.VOUCHER_CAL_API_KEY = 'cal_fixture';
+  await purchase('attend-check', 'plink_xmas');
+  const [v] = await sql`SELECT code FROM vouchers WHERE checkout_id = 'attend-check'`;
+  const start = new Date(Date.now() - 2 * 3600000).toISOString();
+  const end = new Date(Date.parse(start) + 3600000).toISOString();
+  const body = JSON.stringify({triggerEvent:'BOOKING_REQUESTED', payload:{
+    uid:'attend-check',eventTypeId:12345,startTime:start,attendees:[{name:'Test Gast',email:'guest@example.org'}],
+    responses:{gutscheincode:{value:v.code}},
+  }});
+  const sig = createHmac('sha256', 'b'.repeat(48)).update(body).digest('hex');
+  expect((await cal.fetch(new Request('https://example.org/api/voucher-cal-webhook', {
+    method:'POST',headers:{'x-cal-signature-256':sig},body,
+  }))).status).toBe(204);
+  const link = messages.at(-1).text.match(/https:\/\/example\.org\/api\/voucher-attendance\?[^\s]+/)[0];
+  bookingFixture = {status:'pending',end,attendees:[{email:'guest@example.org'}]};
+  expect((await attendancePage.fetch(new Request(link))).status).toBe(409);
+  bookingFixture.status = 'accepted';
+  const before = messages.length;
+  expect((await attendancePage.fetch(new Request(link))).status).toBe(200);
+  expect(messages).toHaveLength(before);
+  expect((await attendancePage.fetch(new Request(link,{method:'POST'}))).status).toBe(200);
+  expect((await attendancePage.fetch(new Request(link,{method:'POST'}))).status).toBe(200);
+  expect(messages).toHaveLength(before + 1);
+  expect(messages.at(-1).subject).toContain('Weihnachtsbonus');
+  expect((await attendancePage.fetch(new Request(link.replace(/signature=./,'signature=0'),{method:'POST'}))).status).toBe(401);
+  bookingFixture = undefined;
 });
 
 test('reject expired, invalid and intro-only codes and retry failed operator delivery', async () => {
