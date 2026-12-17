@@ -36,7 +36,8 @@ Object.assign(process.env, {
   VOUCHER_HOST_EMAIL: 'operator@example.org', VOUCHER_SITE_ORIGIN: 'https://example.org',
   STRIPE_SECRET_KEY: 'sk_test_fixture', VOUCHER_STRIPE_WEBHOOK_SECRET: 'test-secret',
   VOUCHER_DATABASE_URL: 'mock', RESEND_API_KEY: 'mock',
-  VOUCHER_STRIPE_LINK_IDS: JSON.stringify({ 'weihnachten-kennenlernen': 'plink_xmas', kennenlernen: 'plink_normal' }),
+  VOUCHER_STRIPE_LINK_IDS: JSON.stringify({ kennenlernen: 'plink_normal' }),
+  VOUCHER_CHRISTMAS_INTRO_PAYMENT_LINK_ID: 'plink_xmas',
 });
 const originalFetch = globalThis.fetch;
 const messages = [];

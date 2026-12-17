@@ -70,8 +70,8 @@ export function ChristmasVoucherPage() {
                 <h2 className="heading-lg">Kennenlern-Gutschein für 60 € mit Weihnachts-Weiterführungsbonus!</h2>
                 <p>60 Minuten Körperarbeit in Eberswalde. Für dich selbst oder zum Verschenken.</p>
                 <p>Für Menschen, die meine Arbeit zum ersten Mal kennenlernen.</p>
-                <p><strong>Dein Weiterführungsbonus:</strong> Nach deiner ersten Sitzung erhältst du 20 € Anrechnung auf deine nächste Sitzung, wenn du sie innerhalb von 30 Tagen buchst. So kostet die zweite Sitzung einmalig 100 € statt 120 €.</p>
-                {christmasIntroCheckout && <GradientButton href={christmasIntroCheckout}>Kennenlern-Gutschein kaufen</GradientButton>}
+                <p><strong>Dein Weiterführungsbonus:</strong> Jetzt 60 € Gutschein kaufen und 20 € Anrechnung auf die nächste Sitzung sichern, wenn du innerhalb von 30 Tagen buchst. So kostet die zweite Sitzung einmalig 100 € statt 120 €.</p>
+                {christmasIntroCheckout && <GradientButton href={christmasIntroCheckout}>Weihnachtsgutschein kaufen</GradientButton>}
               </div>
             </section>
 
