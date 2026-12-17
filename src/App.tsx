@@ -1,5 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
-import type { CSSProperties } from 'react';
+import { useEffect, useRef } from 'react';
 import { InkSplashHeading } from './components/InkSplashHeading';
 import { Layout } from './components/Layout';
 import { SumiEImage } from './components/SumiEImage';
@@ -22,46 +21,39 @@ export default function App() {
   };
 
   const introShellRef = useRef<HTMLElement | null>(null);
-  const [petalOffsetY, setPetalOffsetY] = useState(0);
+  const flowRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
+    let frame = 0;
     const updatePetalOffset = () => {
+      frame = 0;
       const rect = introShellRef.current?.getBoundingClientRect();
-      if (!rect) {
-        setPetalOffsetY(0);
-        return;
-      }
-
-      const releaseOffset = rect.bottom - window.innerHeight;
-      setPetalOffsetY(releaseOffset < 0 ? releaseOffset : 0);
+      const offset = rect ? Math.min(rect.bottom - window.innerHeight, 0) : 0;
+      flowRef.current?.style.setProperty('--petal-offset-y', `calc(${offset}px + 7vh)`);
     };
-
+    const schedule = () => { if (!frame) frame = requestAnimationFrame(updatePetalOffset); };
     updatePetalOffset();
-    window.addEventListener('scroll', updatePetalOffset, { passive: true });
-    window.addEventListener('resize', updatePetalOffset);
-
+    window.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('resize', schedule);
     return () => {
-      window.removeEventListener('scroll', updatePetalOffset);
-      window.removeEventListener('resize', updatePetalOffset);
+      window.removeEventListener('scroll', schedule);
+      window.removeEventListener('resize', schedule);
+      cancelAnimationFrame(frame);
     };
   }, []);
-
-  const petalStyle = {
-    '--petal-offset-y': `${petalOffsetY + window.innerHeight * 0.07}px`,
-  } as CSSProperties;
 
   return (
     <Layout fixedBackground fixedBlossoms={false}>
       <TopNav />
 
-      <div className="landing-page-flow" id="top">
-        <div className="petal-overlay petal-overlay--back" aria-hidden="true" style={petalStyle}>
+      <div ref={flowRef} className="landing-page-flow" id="top">
+        <div className="petal-overlay petal-overlay--back" aria-hidden="true">
           <div className="petal-overlay-track">
             <FallingBlossoms layer="back" />
           </div>
         </div>
 
-        <div className="petal-overlay petal-overlay--front" aria-hidden="true" style={petalStyle}>
+        <div className="petal-overlay petal-overlay--front" aria-hidden="true">
           <div className="petal-overlay-track">
             <FallingBlossoms layer="front" />
           </div>
