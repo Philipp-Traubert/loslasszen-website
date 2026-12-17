@@ -1,5 +1,4 @@
-import { motion } from 'motion/react';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import blossom1 from '../assets/falling-blossoms/blossom-1.png';
 import blossom2 from '../assets/falling-blossoms/blossom-2.png';
 import blossom3 from '../assets/falling-blossoms/blossom-3.png';
@@ -20,6 +19,7 @@ interface FallingBlossomsProps {
 }
 
 export function FallingBlossoms({ layer, winter = false }: FallingBlossomsProps) {
+  const containerRef = useRef<HTMLDivElement>(null);
   const [blossoms, setBlossoms] = useState<Array<{
     id: number;
     startX: number;
@@ -92,89 +92,53 @@ export function FallingBlossoms({ layer, winter = false }: FallingBlossomsProps)
     setBlossoms(newBlossoms);
   }, [layer, winter]);
 
+  useEffect(() => {
+    const container = containerRef.current;
+    if (!container || !blossoms.length) return;
+    const animations: Animation[] = [];
+    const ease = 'cubic-bezier(0.42, 0, 0.58, 1)';
+    const repeat = (duration: number, delay = 0, easing = 'linear') => ({ duration: duration * 1000, delay: delay * 1000, iterations: Infinity, easing });
+    container.querySelectorAll<HTMLElement>('.falling-blossom-wrapper').forEach((wrapper, i) => {
+      const b = blossoms[i];
+      const inner = wrapper.firstElementChild as HTMLElement;
+      // The wrapper spans its container, so percentage translation matches the original left coordinates.
+      animations.push(wrapper.animate([
+        { transform: `translate(${b.startX}%, ${b.startY}vh)` },
+        { transform: `translate(${b.endX}%, ${b.endY}vh)` },
+      ], repeat(b.duration, b.delay)));
+      animations.push(wrapper.animate([
+        { opacity: 0, offset: 0 }, { opacity: 1, offset: 0.1 },
+        { opacity: 1, offset: b.fadeOutStart }, { opacity: 0, offset: 1 },
+      ], { ...repeat(b.duration, b.delay), fill: 'backwards' }));
+      // Individual transform animations are composed in the same order as Motion.
+      const add = (frames: Keyframe[], duration: number, easing = ease) =>
+        animations.push(inner.animate(frames, { ...repeat(duration, 0, easing), composite: 'add' }));
+      add([{ transform: `translateX(${-b.swayAmplitude}px)` }, { transform: `translateX(${b.swayAmplitude}px)` }, { transform: `translateX(${-b.swayAmplitude}px)` }], b.swayDuration);
+      add([{ transform: `rotateX(${-b.rockingAmplitudeX}deg)` }, { transform: `rotateX(${b.rockingAmplitudeX}deg)` }, { transform: `rotateX(${-b.rockingAmplitudeX}deg)` }], b.rotateXDuration);
+      add([{ transform: `rotateY(${-b.rockingAmplitude}deg)` }, { transform: `rotateY(${b.rockingAmplitude}deg)` }, { transform: `rotateY(${-b.rockingAmplitude}deg)` }], b.rotateYDuration);
+      add([{ transform: 'translateZ(-10px)' }, { transform: 'translateZ(10px)' }, { transform: 'translateZ(-10px)' }], b.swayDuration * 1.2);
+      add([{ transform: 'rotateZ(0deg)' }, { transform: 'rotateZ(120deg)' }, { transform: 'rotateZ(240deg)' }, { transform: 'rotateZ(360deg)' }], b.duration * 2.2, 'linear');
+    });
+    let visible = true;
+    const update = () => animations.forEach(animation => visible && !document.hidden ? animation.play() : animation.pause());
+    const observer = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; update(); });
+    observer.observe(container);
+    document.addEventListener('visibilitychange', update);
+    update();
+    return () => { observer.disconnect(); document.removeEventListener('visibilitychange', update); animations.forEach(animation => animation.cancel()); };
+  }, [blossoms]);
+
   return (
-    <div className="falling-blossoms-container" style={{ perspective: '800px', overflow: 'visible' }}>
+    <div ref={containerRef} className="falling-blossoms-container" style={{ perspective: '800px', overflow: 'visible' }}>
       {blossoms.map((blossom) => (
-        <motion.div
-          key={blossom.id}
-          className="falling-blossom-wrapper"
-          style={{
-            width: winter && blossom.id % 10 < 8 ? '22px' : '30px',
-            height: 'auto',
-          }}
-          initial={{ top: `${blossom.startY}vh`, left: `${blossom.startX}%`, opacity: 0 }}
-          animate={{
-            top: `${blossom.endY}vh`,
-            left: `${blossom.endX}%`,
-            opacity: [0, 1, 1, 0],
-          }}
-          transition={{
-            duration: blossom.duration,
-            repeat: Infinity,
-            delay: blossom.delay,
-            ease: 'linear',
-            // Fade in quickly (0-10%), stay visible, fade out starting at randomized time
-            times: [0, 0.1, blossom.fadeOutStart, 1],
-          }}
-        >
-          <motion.div
-            style={blossom.has3D ? { transformStyle: 'preserve-3d' } : undefined}
-            animate={{
-              x: [-blossom.swayAmplitude, blossom.swayAmplitude, -blossom.swayAmplitude],
-              rotateX: blossom.has3D
-                ? [-blossom.rockingAmplitudeX, blossom.rockingAmplitudeX, -blossom.rockingAmplitudeX]
-                : 0,
-              rotateY: blossom.has3D
-                ? [-blossom.rockingAmplitude, blossom.rockingAmplitude, -blossom.rockingAmplitude]
-                : 0,
-              z: blossom.has3D ? [-10, 10, -10] : 0,
-              rotateZ: blossom.has3D ? [0, 120, 240, 360] : [0, 180, 360],
-            }}
-            transition={{
-              x: {
-                duration: blossom.swayDuration,
-                repeat: Infinity,
-                ease: "easeInOut",
-              },
-              rotateX: blossom.has3D
-                ? {
-                    duration: blossom.rotateXDuration,
-                    repeat: Infinity,
-                    ease: "easeInOut",
-                  }
-                : { duration: 0 },
-              rotateY: blossom.has3D
-                ? {
-                    duration: blossom.rotateYDuration,
-                    repeat: Infinity,
-                    ease: "easeInOut",
-                  }
-                : { duration: 0 },
-              z: blossom.has3D
-                ? {
-                    duration: blossom.swayDuration * 1.2,
-                    repeat: Infinity,
-                    ease: "easeInOut",
-                  }
-                : { duration: 0 },
-              rotateZ: {
-                duration: blossom.has3D ? blossom.duration * 2.2 : blossom.duration * 1.8,
-                repeat: Infinity,
-                ease: "linear",
-              }
-            }}
-          >
-            <motion.img
+        <div key={blossom.id} className="falling-blossom-wrapper" style={{ width: '100%', height: 'auto', opacity: 0 }}>
+          <div style={{ transformStyle: 'preserve-3d', width: winter && blossom.id % 10 < 8 ? '22px' : '30px' }}>
+            <img
               src={winter && blossom.id % 10 < 8 ? snowflakeImages[(Math.floor(blossom.id / 10) * 8 + blossom.id % 10 + (layer === 'front' ? 2 : 0)) % snowflakeImages.length] : blossomImages[blossom.imageIndex]}
-              alt=""
-              className="falling-blossom-image"
-              style={{
-                scale: blossom.scale,
-                backfaceVisibility: blossom.has3D ? 'visible' : undefined,
-              }}
+              alt="" className="falling-blossom-image" style={{ scale: blossom.scale, backfaceVisibility: 'visible' }}
             />
-          </motion.div>
-        </motion.div>
+          </div>
+        </div>
       ))}
     </div>
   );
