@@ -28,19 +28,23 @@ async function handleCal(req: Request) {
   if (req.method !== 'POST') return reply(405);
   const secret = process.env.VOUCHER_CAL_WEBHOOK_SECRET;
   const eventId = process.env.VOUCHER_CAL_STANDARD_EVENT_ID;
+  const introEventId = process.env.VOUCHER_CAL_INTRO_EVENT_ID;
   if (!secret || secret.length < 32 || !eventId) return reply(503);
   const signature = req.headers.get('x-cal-signature-256') || '';
   if (!/^[a-f0-9]{64}$/i.test(signature)) return reply(401);
   const body = Buffer.from(await req.arrayBuffer());
   if (body.length > 1024 * 1024) return reply(413);
-  const expected = createHmac('sha256', secret).update(body).digest();
-  if (!timingSafeEqual(expected, Buffer.from(signature, 'hex'))) return reply(401);
-
   let event;
   try { event = JSON.parse(body.toString('utf8')); } catch { return reply(400); }
   const { triggerEvent, payload } = event || {};
   if (!['BOOKING_REQUESTED', 'BOOKING_REJECTED'].includes(triggerEvent)) return reply(204);
-  if (!payload || String(payload.eventTypeId) !== eventId) return reply(403);
+  const eventType = String(payload?.eventTypeId);
+  const sessionType = introEventId && eventType === introEventId ? 'kennenlernen' : eventType === eventId ? 'sitzung' : null;
+  if (!sessionType) return reply(403);
+  const eventSecret = sessionType === 'kennenlernen' ? process.env.VOUCHER_CAL_INTRO_WEBHOOK_SECRET : secret;
+  if (!eventSecret || eventSecret.length < 32) return reply(503);
+  const expected = createHmac('sha256', eventSecret).update(body).digest();
+  if (!timingSafeEqual(expected, Buffer.from(signature, 'hex'))) return reply(401);
   const uid = payload.uid;
   if (typeof uid !== 'string' || !/^[a-zA-Z0-9_-]{1,128}$/.test(uid)) return reply(400);
   const rejected = triggerEvent === 'BOOKING_REJECTED';
@@ -60,7 +64,7 @@ async function handleCal(req: Request) {
         RETURNING rejected, notice_id, auto_decline, decline_reason, received_at
       `;
       if (rejected) {
-        await tx`DELETE FROM voucher_redemptions WHERE booking_id = ${uid} AND session_type = 'sitzung'`;
+        await tx`DELETE FROM voucher_redemptions WHERE booking_id = ${uid} AND session_type = ${sessionType}`;
         return;
       }
       if (request.notice_id) return;
@@ -70,18 +74,18 @@ async function handleCal(req: Request) {
       if (typeof raw !== 'string') return { result: 'manual' };
       let reason = 'Ich konnte den eingegebenen Gutscheincode nicht finden.';
       if (/^LLZ(?:-[A-F0-9]{5}){4}$/.test(code)) {
-        const [row] = await tx`SELECT reserve_voucher_session(${code}, 'sitzung', ${uid}) AS accepted`;
+        const [row] = await tx`SELECT reserve_voucher_session(${code}, ${sessionType}, ${uid}) AS accepted`;
         if (row.accepted) return { result: 'paid' };
         const [voucher] = await tx`
           SELECT valid_through < (now() AT TIME ZONE 'Europe/Berlin')::date AS expired,
-            standard_count, EXISTS (SELECT 1 FROM voucher_refunds r WHERE r.payment_intent = v.payment_intent) AS refunded
+            standard_count, intro_count, EXISTS (SELECT 1 FROM voucher_refunds r WHERE r.payment_intent = v.payment_intent) AS refunded
           FROM vouchers v WHERE code = ${code}
         `;
         if (voucher) {
           if (voucher.refunded) reason = 'Für diesen Gutschein wurde eine Erstattung erfasst.';
           else if (voucher.expired) reason = 'Dieser Gutschein ist abgelaufen.';
-          else if (!voucher.standard_count) reason = 'Dieser Gutschein gilt für eine andere Sitzungsart.';
-          else reason = 'Alle vollen Sitzungen dieses Gutscheins sind bereits reserviert oder eingelöst.';
+          else if (!(sessionType === 'sitzung' ? voucher.standard_count : voucher.intro_count)) reason = 'Dieser Gutschein gilt für eine andere Sitzungsart.';
+          else reason = 'Alle Sitzungen dieser Art sind bereits reserviert oder eingelöst.';
         }
       }
       if (!key) return { result: 'manual' };
@@ -117,7 +121,7 @@ async function handleCal(req: Request) {
     const guest = [name, email].filter(value => typeof value === 'string')
       .map(value => value.replace(/[\r\n<>]/g, ' ').trim().slice(0, 254)).join(' · ') || 'Unbekannt';
     const status = result === 'paid'
-      ? 'Gutschein für eine volle Sitzung reserviert. Gutscheinwert 120 €. Offener Betrag 0 €. Prüfe den Termin und bestätige ihn in Cal.com.'
+      ? `Gutschein für eine ${sessionType === 'kennenlernen' ? 'Kennenlern-Sitzung' : 'volle Sitzung'} reserviert. Offener Betrag 0 €. Prüfe den Termin und bestätige ihn in Cal.com.`
       : result === 'decline'
       ? `Cal.com hat die Anfrage abgelehnt. ${reason} Du musst nichts weiter tun.`
       : 'Bitte nicht bestätigen. Der Code fehlt, ist ungültig, erstattet oder bereits eingelöst. Prüfe die Anfrage in Cal.com.';

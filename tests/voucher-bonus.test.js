@@ -212,6 +212,32 @@ test('paid Christmas voucher, signed Cal.com request, single reservation, reject
   expect(messages.at(-1).subject).toContain('nicht bestätigt');
 });
 
+test('intro booking reserves the right voucher and rejects duplicate use', async () => {
+  process.env.VOUCHER_CAL_INTRO_EVENT_ID = '12345';
+  const introSecret = 'b'.repeat(48);
+  process.env.VOUCHER_CAL_INTRO_WEBHOOK_SECRET = introSecret;
+  process.env.VOUCHER_CAL_API_KEY = 'cal_fixture';
+  await purchase('intro-cal', 'plink_xmas');
+  const [voucher] = await sql`SELECT code FROM vouchers WHERE checkout_id = 'intro-cal'`;
+  const request = async (uid, value, key = introSecret) => {
+    const body = JSON.stringify({ triggerEvent: 'BOOKING_REQUESTED', payload: {
+      uid, eventTypeId: 12345, startTime: '2027-01-05T13:00:00Z',
+      responses: { gutscheincode: { value } },
+    } });
+    const signature = createHmac('sha256', key).update(body).digest('hex');
+    return (await cal.fetch(new Request('https://example.org/api/voucher-cal-webhook', {
+      method: 'POST', headers: { 'x-cal-signature-256': signature }, body,
+    }))).status;
+  };
+  expect(await request('intro-cal-one', voucher.code, token)).toBe(401);
+  expect(await request('intro-cal-one', voucher.code)).toBe(204);
+  expect(messages.at(-1).text).toContain('Kennenlern-Sitzung');
+  expect(await request('intro-cal-two', voucher.code)).toBe(204);
+  expect(declines.at(-1)).toContain('/intro-cal-two/decline');
+  const [reserved] = await sql`SELECT session_type FROM voucher_redemptions WHERE booking_id = 'intro-cal-one'`;
+  expect(reserved.session_type).toBe('kennenlernen');
+});
+
 test('reject expired, invalid and intro-only codes and retry failed operator delivery', async () => {
   process.env.VOUCHER_CAL_API_KEY = 'cal_fixture';
   await db.exec(await readFile(new URL('../vouchers/schema.sql', import.meta.url), 'utf8'));
