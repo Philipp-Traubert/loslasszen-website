@@ -37,7 +37,7 @@ async function handleCal(req: Request) {
   let event;
   try { event = JSON.parse(body.toString('utf8')); } catch { return reply(400); }
   const { triggerEvent, payload } = event || {};
-  if (!['BOOKING_REQUESTED', 'BOOKING_REJECTED'].includes(triggerEvent)) return reply(204);
+  if (!['BOOKING_REQUESTED', 'BOOKING_REJECTED', 'BOOKING_CANCELLED'].includes(triggerEvent)) return reply(204);
   const eventType = String(payload?.eventTypeId);
   const sessionType = introEventId && eventType === introEventId ? 'kennenlernen' : eventType === eventId ? 'sitzung' : null;
   if (!sessionType) return reply(403);
@@ -47,7 +47,7 @@ async function handleCal(req: Request) {
   if (!timingSafeEqual(expected, Buffer.from(signature, 'hex'))) return reply(401);
   const uid = payload.uid;
   if (typeof uid !== 'string' || !/^[a-zA-Z0-9_-]{1,128}$/.test(uid)) return reply(400);
-  const rejected = triggerEvent === 'BOOKING_REJECTED';
+  const rejected = triggerEvent === 'BOOKING_REJECTED' || triggerEvent === 'BOOKING_CANCELLED';
   const field = payload.responses?.gutscheincode ?? payload.userFieldsResponses?.gutscheincode;
   const raw = field?.value ?? field;
   const code = typeof raw === 'string' ? raw.trim().toUpperCase() : '';
@@ -64,7 +64,8 @@ async function handleCal(req: Request) {
         RETURNING rejected, notice_id, auto_decline, decline_reason, received_at
       `;
       if (rejected) {
-        await tx`DELETE FROM voucher_redemptions WHERE booking_id = ${uid} AND session_type = ${sessionType}`;
+        await tx`DELETE FROM voucher_redemptions WHERE booking_id = ${uid} AND session_type = ${sessionType}
+          AND NOT EXISTS (SELECT 1 FROM voucher_bonuses WHERE intro_booking_id = ${uid})`;
         return;
       }
       if (request.notice_id) return;

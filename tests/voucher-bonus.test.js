@@ -221,8 +221,8 @@ test('intro booking reserves the right voucher and rejects duplicate use', async
   process.env.VOUCHER_CAL_API_KEY = 'cal_fixture';
   await purchase('intro-cal', 'plink_xmas');
   const [voucher] = await sql`SELECT code FROM vouchers WHERE checkout_id = 'intro-cal'`;
-  const request = async (uid, value, key = introSecret) => {
-    const body = JSON.stringify({ triggerEvent: 'BOOKING_REQUESTED', payload: {
+  const request = async (uid, value, key = introSecret, triggerEvent = 'BOOKING_REQUESTED') => {
+    const body = JSON.stringify({ triggerEvent, payload: {
       uid, eventTypeId: 12345, startTime: '2027-01-05T13:00:00Z',
       responses: { gutscheincode: { value } },
     } });
@@ -238,6 +238,9 @@ test('intro booking reserves the right voucher and rejects duplicate use', async
   expect(declines.at(-1)).toContain('/intro-cal-two/decline');
   const [reserved] = await sql`SELECT session_type FROM voucher_redemptions WHERE booking_id = 'intro-cal-one'`;
   expect(reserved.session_type).toBe('kennenlernen');
+  expect(await request('intro-cal-one', voucher.code, introSecret, 'BOOKING_CANCELLED')).toBe(204);
+  expect(await request('intro-cal-three', voucher.code)).toBe(204);
+  expect(messages.at(-1).subject).toContain('Bereits bezahlt');
 });
 
 test('confirmed booking sends one styled email and rejects unsigned events', async () => {
