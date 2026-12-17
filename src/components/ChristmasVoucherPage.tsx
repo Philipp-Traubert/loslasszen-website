@@ -63,7 +63,7 @@ export function ChristmasVoucherPage() {
               <div className="space-y-12">
             <section aria-labelledby="christmas-heading" className="christmas-intro">
               <p className="text-body christmas-label">Körperarbeit in Eberswalde</p>
-              <h1 id="christmas-heading" className="heading-xl">loslasszen<br />Weihnachtsgutschein</h1>
+              <h1 id="christmas-heading" className="heading-xl">loslasszen<br />Weihnachts&shy;gutschein</h1>
               <h3 className="heading-md christmas-subheading">Lass endlich los, was dein Körper schon zu lange trägt.</h3>
               <div className="separator" aria-hidden="true" />
               <div className="text-body christmas-copy">
