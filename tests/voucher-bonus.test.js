@@ -28,9 +28,11 @@ mock.module('stripe', () => ({ default: class { constructor() { return stripe; }
 const checkout = (await import('../api/voucher-checkout.ts')).default;
 const webhook = (await import('../api/voucher-stripe-webhook.ts')).default;
 const cal = (await import('../api/voucher-cal-webhook.ts')).default;
+const confirmation = (await import('../api/cal-confirmation.ts')).default;
 const bonus = (await import('../api/voucher-bonus.ts')).default;
 
 const token = 'a'.repeat(48);
+process.env.CAL_CONFIRMATION_WEBHOOK_SECRET = token;
 Object.assign(process.env, {
   VOUCHER_ADMIN_TOKEN: token, VOUCHER_CAL_WEBHOOK_SECRET: token, VOUCHER_CAL_STANDARD_EVENT_ID: '8297812',
   VOUCHER_HOST_EMAIL: 'operator@example.org', VOUCHER_SITE_ORIGIN: 'https://example.org',
@@ -236,6 +238,24 @@ test('intro booking reserves the right voucher and rejects duplicate use', async
   expect(declines.at(-1)).toContain('/intro-cal-two/decline');
   const [reserved] = await sql`SELECT session_type FROM voucher_redemptions WHERE booking_id = 'intro-cal-one'`;
   expect(reserved.session_type).toBe('kennenlernen');
+});
+
+test('confirmed booking sends one styled email and rejects unsigned events', async () => {
+  const body = JSON.stringify({ triggerEvent: 'BOOKING_CREATED', payload: {
+    uid: 'booking-test', status: 'ACCEPTED', eventTitle: 'Körperarbeit',
+    startTime: '2027-01-05T13:00:00Z', attendees: [{ name: 'Test <Gast>', email: 'guest@example.org' }],
+  } });
+  const call = key => confirmation.fetch(new Request('https://example.org/api/cal-confirmation', {
+    method: 'POST', headers: { 'x-cal-signature-256': createHmac('sha256', key).update(body).digest('hex') }, body,
+  }));
+  const count = messages.length;
+  expect((await call('wrong')).status).toBe(401);
+  expect((await call(token)).status).toBe(204);
+  expect((await call(token)).status).toBe(204);
+  expect(messages).toHaveLength(count + 1);
+  expect(messages.at(-1).to).toEqual(['guest@example.org']);
+  expect(messages.at(-1).html).not.toContain('<Gast>');
+  expect(messages.at(-1).text).toContain('cal.com/booking/booking-test');
 });
 
 test('reject expired, invalid and intro-only codes and retry failed operator delivery', async () => {

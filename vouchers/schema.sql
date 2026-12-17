@@ -93,6 +93,13 @@ ALTER TABLE voucher_cal_requests ADD COLUMN IF NOT EXISTS auto_decline boolean N
 ALTER TABLE voucher_cal_requests ADD COLUMN IF NOT EXISTS decline_reason text,
   ADD COLUMN IF NOT EXISTS received_at timestamptz NOT NULL DEFAULT now();
 
+CREATE TABLE IF NOT EXISTS cal_confirmation_delivery (
+  uid text NOT NULL,
+  recipient_hash text NOT NULL,
+  sent boolean NOT NULL DEFAULT false,
+  PRIMARY KEY (uid, recipient_hash)
+);
+
 -- A slot is allocated before redirecting to Stripe. Only an expired checkout frees it.
 CREATE TABLE IF NOT EXISTS voucher_christmas_checkouts (
   checkout_id text PRIMARY KEY,
