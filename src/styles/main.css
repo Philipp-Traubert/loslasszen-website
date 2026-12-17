@@ -1444,7 +1444,7 @@ body,
     margin-right: calc(var(--spacing-4) * -1);
 }
 
-.paid-session-note-block:hover,
+.paid-session-note-block:not(.kennenlernen-feedback):hover,
 .paid-session-safety-block:hover {
     box-shadow:
         0 12px 40px 0 rgba(0, 0, 0, 0.14),

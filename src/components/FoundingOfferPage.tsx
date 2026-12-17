@@ -184,14 +184,14 @@ export function FoundingOfferPage() {
                   </SereneReveal>
 
                   <SereneReveal delay={1760} scrollDelay={340}>
-                    <div className="text-body space-y-4 paid-session-note-block">
+                    <div className="text-body space-y-4 paid-session-note-block kennenlernen-feedback">
                       <p>Diese Kennenlern-Sitzung ist für dich zum halben Preis.</p>
                       <p>Im Gegenzug bitte ich dich um:</p>
                       <ul className="pl-6 list-bullet">
                         <li>ein ehrliches schriftliches Feedback zu deiner Erfahrung (einige Sätze genügen),</li>
                         <li>die Erlaubnis, dieses Feedback ggf. auszugsweise und mit Initialen oder Vornamen und wenn du bereit bist mit Foto, als Erfahrungsbericht zu verwenden (Website, Flyer o. Ä.).</li>
                       </ul>
-                      <p>Wenn du nach der Sitzung merkst, dass du kein Testimonial geben möchtest, ist das in Ordnung – die Sitzung bleibt für dich zum halben Preis. Deine Rückmeldung ist eingeladen, nicht erzwungen.</p>
+                      <p>Wenn du nach der Sitzung merkst, dass du kein Testimonial geben möchtest, ist das in Ordnung – die Sitzung bleibt für dich zum halben Preis. Deine Rückmeldung ist eingeladen.</p>
                       <p>Am meisten hilft eine ehrliche Bewertung auf Google und Facebook. Ich werde dich nach der Sitzung darauf ansprechen.</p>
                     </div>
                   </SereneReveal>
