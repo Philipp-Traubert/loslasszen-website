@@ -36,6 +36,7 @@
             "cmdk": "^1.1.1",
             "embla-carousel-react": "^8.6.0",
             "input-otp": "^1.4.2",
+            "jspdf": "^4.2.1",
             "lucide-react": "^0.487.0",
             "motion": "*",
             "next-themes": "^0.4.6",
@@ -65,7 +66,8 @@
       },
       "scripts": {
             "dev": "vite",
-            "build": "vite build",
+            "build": "vite build && vite build --ssr scripts/prerender.tsx --outDir node_modules/.loslasszen-ssr --emptyOutDir && node node_modules/.loslasszen-ssr/prerender.js",
+            "preview": "vite preview",
             "matomo:check": "node scripts/check-matomo.mjs"
       }
 }

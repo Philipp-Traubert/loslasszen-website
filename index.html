@@ -1,38 +1,21 @@
   <!DOCTYPE html>
-  <html lang="en">
+  <html lang="de">
     <head>
       <meta charset="UTF-8" />
       <meta name="viewport" content="width=device-width, initial-scale=1.0" />
       
       <!-- Favicon -->
-      <link rel="icon" type="image/png" sizes="32x32" href="/favicon.png" />
-      <link rel="icon" type="image/png" sizes="16x16" href="/favicon.png" />
-      <link rel="apple-touch-icon" href="/favicon.png" />
+      <link rel="icon" sizes="16x16 32x32 48x48" href="/favicon.ico?v=zweig-a" />
+      <link rel="icon" type="image/svg+xml" sizes="any" href="/favicon.svg?v=zweig-a" />
+      <link rel="apple-touch-icon" href="/favicon.png?v=zweig-a" />
       
-      <!-- Primary Meta Tags -->
-      <title>loslasszen Eberswalde | Ganzheitliche Körperarbeit </title>
-      <meta name="title" content="loslasszen Körperarbeit Eberswalde | Endlich loslassen" />
-      <meta name="description" content="Ganzheitliche,nicht-medizinische Körperarbeit für Menschen, die bereit sind loszulassen. Jetzt Sitzung buchen." />
-      <meta name="keywords" content="loslasszen, Eberswalde, Körperarbeit, Schmerztherapie, Entspannung, Nackenarbeit, Ganzheitlich, Wellness, Triggerpunkte, Rolfing, Feldenkrais, Körpertherapie, Schmerzfrei" />
+      <title>loslasszen Körperarbeit in Eberswalde</title>
       <meta name="author" content="Philipp Traubert" />
-      <meta name="robots" content="index, follow" />
-
-      <!-- Open Graph / Facebook -->
-      <meta property="og:type" content="website" />
-      <meta property="og:url" content="https://loslasszen.de/" />
-      <meta property="og:title" content="loslasszen Körperarbeit Eberswalde | Endlich loslassen" />
-      <meta property="og:description" content="Ganzheitliche,nicht-medizinische Körperarbeit für Menschen, die bereit sind loszulassen. Jetzt Sitzung buchen." />
-      <meta property="og:image" content="/og-image.jpg" />
-
-      <!-- Twitter -->
-      <meta property="twitter:card" content="summary_large_image" />
-      <meta property="twitter:url" content="https://loslasszen.de/" />
-      <meta property="twitter:title" content="loslasszen Körperarbeit Eberswalde | Endlich loslassen" />
-      <meta property="twitter:description" content="Ganzheitliche,nicht-medizinische Körperarbeit für Menschen, die bereit sind loszulassen. Jetzt Sitzung buchen." />
-      <meta property="twitter:image" content="/og-image.jpg" />
-
-      <link rel="canonical" href="https://loslasszen.de/" />
-      
+      <meta name="robots" content="noindex, nofollow" />
+      <noscript><style>
+        .sessions-v2-phase[hidden] { display: block !important }
+        .sessions-v2-controls, .sessions-v2-nav, .reviews-skeleton-container { display: none !important }
+      </style></noscript>
       <!-- DNS prefetch for Matomo -->
       <link rel="dns-prefetch" href="https://matomo.loslasszen.de" />
       
@@ -43,7 +26,7 @@
         _paq.push(['disableCookies']);
         _paq.push(['setDoNotTrack', true]);
         (function() {
-          if (window.location.pathname.startsWith('/gutschein/')) return;
+          if (['localhost', '127.0.0.1'].includes(location.hostname) || window.location.pathname.startsWith('/gutschein/')) return;
           var u="https://matomo.loslasszen.de/";
           _paq.push(['setTrackerUrl', u+'matomo.php']);
           _paq.push(['setSiteId', '1']);

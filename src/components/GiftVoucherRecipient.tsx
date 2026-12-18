@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import logo from '../assets/logo.png';
-import { christmasVoucherOffer, voucherOffers, voucherSessions, type VoucherSession } from '../voucher-offers';
+import { christmasReturningOffer, christmasVoucherOffer, voucherOffers, voucherSessions, type VoucherSession } from '../voucher-offers';
 import { GiftVoucherCard } from './GiftVoucherCard';
 import { GiftVoucherQr } from './GiftVoucherQr';
 import { GlassPanel } from './GlassPanel';
@@ -18,10 +18,10 @@ function VoucherLinks({ type, count }: { type: VoucherSession; count: number }) 
         <GiftVoucherQr url={new URL(infoPath, 'https://loslasszen.de').href} label="Mehr Infos" />
         {booking ? (
           <>
-            <a className="gift-screen-only gift-text-link" href={booking}>Termin direkt buchen</a>
-            <GiftVoucherQr url={booking} label="Termin direkt buchen" />
+            <a className="gift-screen-only gift-text-link" href={booking}>Termin mit Gutschein buchen</a>
+            <GiftVoucherQr url={booking} label="Termin mit Gutschein buchen" />
           </>
-        ) : <p className="gift-booking-pending">Termin direkt buchen: Buchungslink noch nicht eingerichtet.</p>}
+        ) : <p className="gift-booking-pending">Termin mit Gutschein buchen: Buchungslink noch nicht eingerichtet.</p>}
       </div>
     </section>
   );
@@ -32,7 +32,7 @@ export function GiftVoucherRecipient({ offerId }: { offerId: string }) {
   const sample = import.meta.env.DEV && !code;
   const [details, setDetails] = useState<{ offerId: string; validThrough: string }>();
   const [status, setStatus] = useState<'loading' | 'invalid' | 'error'>(code ? 'loading' : 'invalid');
-  const offer = [...voucherOffers, christmasVoucherOffer].find(item => item.id === (sample ? offerId : details?.offerId));
+  const offer = [...voucherOffers, christmasVoucherOffer, christmasReturningOffer].find(item => item.id === (sample ? offerId : details?.offerId));
   const printPreview = import.meta.env.DEV && new URLSearchParams(window.location.search).has('druckvorschau');
 
   useEffect(() => {

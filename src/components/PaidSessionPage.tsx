@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
 import { Layout } from './Layout';
 import { TopNav } from './TopNav';
@@ -13,10 +13,7 @@ import { trackExternalLink } from '../utils/matomo';
 import sumiBranch from '../assets/branch-transparent.webp';
 import paperTexture from '../assets/b67594e9b3c439245fdadadaacf25076d0420eda Large.jpeg';
 
-const InlineReviewsCarousel = lazy(async () => {
-  const module = await import('./reviews/InlineReviewsCarousel');
-  return { default: module.InlineReviewsCarousel };
-});
+import { InlineReviewsCarousel } from './reviews/InlineReviewsCarousel';
 
 export function PaidSessionPage() {
   const introShellRef = useRef<HTMLElement | null>(null);
@@ -45,7 +42,7 @@ export function PaidSessionPage() {
   }, []);
 
   const petalStyle = {
-    '--petal-offset-y': `${petalOffsetY + window.innerHeight * 0.07}px`,
+    '--petal-offset-y': `calc(${petalOffsetY}px + 7vh)`,
   } as CSSProperties;
 
   const bookingUrl = 'https://cal.com/loslasszen/loslasszen-60-minuten-bei-mir';
@@ -180,98 +177,104 @@ export function PaidSessionPage() {
                     </SereneReveal>
                   </div>
                 </div>
-
-                <SereneReveal delay={1680} scrollDelay={315}>
-                  <Suspense
-                    fallback={
-                      <div className="inline-reviews-loading text-body">
-                        Bewertungen werden geladen …
-                      </div>
-                    }
-                  >
-                    <InlineReviewsCarousel />
-                  </Suspense>
-                </SereneReveal>
-
-                <div className="space-y-6">
-                  <SereneReveal delay={1700} scrollDelay={320}>
-                    <h2 className="heading-lg">Wichtige Hinweise &amp; Erwartungsrahmen</h2>
-                  </SereneReveal>
-
-                  <SereneReveal delay={1820} scrollDelay={350}>
-                    <div className="text-body space-y-4 paid-session-note-block">
-                      <p>
-                        Diese Arbeit zielt auf eine nachhaltige Ausrichtung des Körpers und das Lösen
-                        von Blockaden ab, die das freie Erleben von Körper und Geist eingeschränkt haben können. Erfahrungen sind individuell und können sich von Person zu Person
-                        unterscheiden. Emotionen können hochkommen. Jeder Mensch reagiert etwas anders auf die intensiven Momente auf dem Tisch.
-                      </p>
-                      <br></br>
-                      <p>
-                        Nach einer Sitzung kann es in manchen Fällen zu einer Erstverschlimmerung kommen, während sich der
-                        Körper neu sortiert. Dies ist allerdings nicht notwendig um spürbare und bleibende Verbesserung zu erfahren.
-                        Oft bringen scheinbar kleine, unauffällige Momente auf dem Tisch große Ergebnisse mit sich.
-                        Während es während der intensiven Arbeit zu schmerzhaften Momenten kommen kann, sind keine Schmerzen notwendig für direkt sichtbare Fortschritte in der Ausrichtung des Körpers.
-                      </p>
-                      <br></br>
-                      <p>
-                        Meine Arbeit ersetzt keine ärztliche oder psychotherapeutische Behandlung und
-                        ich kann keine bestimmten Wirkungen oder Heilerfolge zusichern.
-                        Nur du selbst kannst deinen Körper heilen und deine Schmerzen loslassen.
-                        Dabei unterstütze ich dich gerne durch den Raum dafür, angeleitete Atmung in wichtigen Momenten und die Arbeit an deinem Körper.
-                      </p>
-                    </div>
-                  </SereneReveal>
-                </div>
-
-                <div className="space-y-6">
-                  <SereneReveal delay={1960} scrollDelay={380}>
-                    <h2 className="heading-lg">Ort, Dauer &amp; Ausgleich</h2>
-                  </SereneReveal>
-
-                  <SereneReveal delay={2080} scrollDelay={410}>
-                    <div className="text-body">
-                      <ul className="pl-6 list-bullet">
-                        <li>Ort: Schillerstr. 3, 16225 Eberswalde</li>
-                        <li>Dauer: 60 Minuten</li>
-                        <li>Honorar: 120 € pro Sitzung</li>
-                        <li>Zahlung: Anzahlung bei der Buchung, der Restbetrag vor Ort.</li>
-                        <li>Umbuchung: Kostenfreie Umbuchung bis 24 Stunden vor dem Termin möglich.</li>
-                      </ul>
-                    </div>
-                  </SereneReveal>
-                </div>
-
-                <SereneReveal delay={2480} scrollDelay={500}>
-                  <div className="cta-section">
-                    <GradientButton
-                      href={bookingUrl}
-                      target="_blank"
-                      onClick={handleBookingClick}
-                    >
-                      Deine persönliche Sitzung online buchen
-                    </GradientButton>
-                  </div>
-                </SereneReveal>
-
-                <div className="space-y-6">
-                  <SereneReveal delay={2600} scrollDelay={530}>
-                    <h2 className="heading-lg">Du hast noch Fragen?</h2>
-                  </SereneReveal>
-
-                  <SereneReveal delay={2720} scrollDelay={560}>
-                    <div className="text-body space-y-4">
-                      <p>
-                        Solltest du dich immer noch fragen, ob das was für dich ist, schreib mir gerne eine Mail an jetzt@loslasszen.de oder auf Telegram an @loslasszen mit deinen Fragen.
-                      </p>
-                      <p>
-                        Ich antworte gerne mit meiner ehrlichen Einschätzung.
-                      </p>
-                    </div>
-                  </SereneReveal>
-                </div>
               </div>
             </GlassPanel>
           </div>
+        </section>
+
+        <section className="full-width-section" id="bewertungen">
+          <GlassPanel className="full-width-glass-panel">
+            <InlineReviewsCarousel />
+          </GlassPanel>
+        </section>
+
+        <section className="full-width-section">
+          <GlassPanel className="full-width-glass-panel">
+            <div className="space-y-6">
+              <SereneReveal delay={1700} scrollDelay={320}>
+                <h2 className="heading-lg">Wichtige Hinweise &amp; Erwartungsrahmen</h2>
+              </SereneReveal>
+
+              <SereneReveal delay={1820} scrollDelay={350}>
+                <div className="text-body space-y-4">
+                  <p>
+                    Diese Arbeit zielt auf eine nachhaltige Ausrichtung des Körpers und das Lösen
+                    von Blockaden ab, die das freie Erleben von Körper und Geist eingeschränkt haben können. Erfahrungen sind individuell und können sich von Person zu Person
+                    unterscheiden. Emotionen können hochkommen. Jeder Mensch reagiert etwas anders auf die intensiven Momente auf dem Tisch.
+                  </p>
+                  <br></br>
+                  <p>
+                    Nach einer Sitzung kann es in manchen Fällen zu einer Erstverschlimmerung kommen, während sich der
+                    Körper neu sortiert. Dies ist allerdings nicht notwendig um spürbare und bleibende Verbesserung zu erfahren.
+                    Oft bringen scheinbar kleine, unauffällige Momente auf dem Tisch große Ergebnisse mit sich.
+                    Während es während der intensiven Arbeit zu schmerzhaften Momenten kommen kann, sind keine Schmerzen notwendig für direkt sichtbare Fortschritte in der Ausrichtung des Körpers.
+                  </p>
+                  <br></br>
+                  <p>
+                    Meine Arbeit ersetzt keine ärztliche oder psychotherapeutische Behandlung und
+                    ich kann keine bestimmten Wirkungen oder Heilerfolge zusichern.
+                    Nur du selbst kannst deinen Körper heilen und deine Schmerzen loslassen.
+                    Dabei unterstütze ich dich gerne durch den Raum dafür, angeleitete Atmung in wichtigen Momenten und die Arbeit an deinem Körper.
+                  </p>
+                </div>
+              </SereneReveal>
+            </div>
+          </GlassPanel>
+        </section>
+
+        <section className="full-width-section">
+          <GlassPanel className="full-width-glass-panel">
+            <div className="space-y-6">
+              <SereneReveal delay={1960} scrollDelay={380}>
+                <h2 className="heading-lg">Ort, Dauer &amp; Ausgleich</h2>
+              </SereneReveal>
+
+              <SereneReveal delay={2080} scrollDelay={410}>
+                <div className="text-body">
+                  <ul className="pl-6 list-bullet">
+                    <li>Ort: Schillerstr. 3, 16225 Eberswalde</li>
+                    <li>Dauer: 60 Minuten</li>
+                    <li>Honorar: 120 € pro Sitzung</li>
+                    <li>Zahlung: Anzahlung bei der Buchung, der Restbetrag vor Ort.</li>
+                    <li>Umbuchung: Kostenfreie Umbuchung bis 24 Stunden vor dem Termin möglich.</li>
+                  </ul>
+                </div>
+              </SereneReveal>
+            </div>
+
+            <SereneReveal delay={2480} scrollDelay={500}>
+              <div className="cta-section">
+                <GradientButton
+                  href={bookingUrl}
+                  target="_blank"
+                  onClick={handleBookingClick}
+                >
+                  Deine persönliche Sitzung online buchen
+                </GradientButton>
+              </div>
+            </SereneReveal>
+          </GlassPanel>
+        </section>
+
+        <section className="full-width-section">
+          <GlassPanel className="full-width-glass-panel">
+            <div className="space-y-6">
+              <SereneReveal delay={2600} scrollDelay={530}>
+                <h2 className="heading-lg">Du hast noch Fragen?</h2>
+              </SereneReveal>
+
+              <SereneReveal delay={2720} scrollDelay={560}>
+                <div className="text-body space-y-4">
+                  <p>
+                    Solltest du dich immer noch fragen, ob das was für dich ist, schreib mir gerne eine Mail an jetzt@loslasszen.de oder auf Telegram an @loslasszen mit deinen Fragen.
+                  </p>
+                  <p>
+                    Ich antworte gerne mit meiner ehrlichen Einschätzung.
+                  </p>
+                </div>
+              </SereneReveal>
+            </div>
+          </GlassPanel>
         </section>
       </div>
 

@@ -9,8 +9,6 @@ import type { PlatformFilter } from './types';
 /**
  * Top-level reviews section that fetches data, shows platform filter
  * tabs, and renders the carousel inside a glass-panel styled container.
- *
- * Includes Schema.org structured data for SEO.
  */
 export function ReviewsSection() {
   const openBusinessProfile = () => {
@@ -33,35 +31,6 @@ export function ReviewsSection() {
     [filterByPlatform, activeFilter],
   );
 
-  // Schema.org structured data for SEO rich snippets
-  const schemaData = useMemo(() => {
-    if (reviews.length === 0) return null;
-    return {
-      '@context': 'https://schema.org',
-      '@type': 'LocalBusiness',
-      name: 'loslasszen Körperarbeit',
-      aggregateRating: {
-        '@type': 'AggregateRating',
-        ratingValue: averageRating.toFixed(1),
-        reviewCount: totalCount,
-        bestRating: '5',
-        worstRating: '1',
-      },
-      review: reviews.slice(0, 5).map((r) => ({
-        '@type': 'Review',
-        author: { '@type': 'Person', name: r.authorName },
-        datePublished: r.timestamp,
-        reviewBody: r.reviewText,
-        reviewRating: {
-          '@type': 'Rating',
-          ratingValue: r.rating,
-          bestRating: '5',
-          worstRating: '1',
-        },
-      })),
-    };
-  }, [reviews, averageRating, totalCount]);
-
   // Determine which platform tabs to show
   const hasGoogle = reviews.some((r) => r.platform === 'google');
   const hasFacebook = reviews.some((r) => r.platform === 'facebook');
@@ -78,14 +47,6 @@ export function ReviewsSection() {
         openBusinessProfile();
       }}
     >
-      {/* Schema.org structured data */}
-      {schemaData && (
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(schemaData) }}
-        />
-      )}
-
       {/* Section Header */}
       <div className="reviews-section-header">
         <div>

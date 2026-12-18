@@ -1522,3 +1522,30 @@ body,
     height: 100%;
     object-fit: cover;
 }
+
+.home-intro-panel .session-link {
+    display: inline-block;
+    color: inherit;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+}
+
+.home-intro-panel .session-price {
+    display: inline-block;
+    font-variant-numeric: tabular-nums;
+}
+.home-intro-panel .session-price::before { content: "· "; }
+@media (max-width: 600px) {
+    .home-intro-panel .session-price { display: block; }
+    .home-intro-panel .session-price::before { content: none; }
+}
+
+#bewertungen.full-width-section {
+    scroll-margin-top: calc(var(--nav-height) + var(--nav-gap) + 1rem);
+}
+
+.full-width-glass-panel .inline-reviews-block {
+    margin-top: 0;
+    padding-top: 0;
+}

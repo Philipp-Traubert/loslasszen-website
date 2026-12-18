@@ -1,5 +1,5 @@
 import type { ComponentType } from "react";
-import { createRoot } from "react-dom/client";
+import { createRoot, hydrateRoot } from "react-dom/client";
 import App from "./App.tsx";
 import { ImpressumPage } from "./components/ImpressumPage.tsx";
 import { KennenlernenPage, PaidSessionPage } from "./pages.tsx";
@@ -31,40 +31,47 @@ const routeMap: Record<string, ComponentType> = {
   '/kennenlernen': KennenlernenPage,
 };
 
-const Page = routeMap[path] ?? App;
+const Page = routeMap[path];
 
-const root = createRoot(document.getElementById("root")!);
+const container = document.getElementById("root")!;
+function mount(page: React.ReactElement) {
+  if (container.hasChildNodes()) hydrateRoot(container, page);
+  else createRoot(container).render(page);
+}
 
-if (path === '/zehn-schritte') {
-  document.title = 'Die zehn Sitzungen im Überblick | loslasszen';
-  document.querySelector('link[rel="canonical"]')?.setAttribute('href', 'https://loslasszen.de/zehn-schritte');
+if (path === '/nachspueren') {
+  document.title = 'Zeit zum Nachspüren | loslasszen';
+  void import('./components/ReflectionPage').then(({ ReflectionPage }) => {
+    mount(<ReflectionPage />);
+  });
+} else if (path === '/zehn-schritte') {
   void import('./components/TenSessionsV2').then(({ TenSessionsV2 }) => {
-    root.render(<TenSessionsV2 />);
+    mount(<TenSessionsV2 />);
   });
 } else if ((import.meta.env.DEV || voucherPagesVisible || voucherChristmasSalesEnabled) && path === '/weihnachtsangebot') {
   document.title = 'Weihnachtsgutschein für Körperarbeit in Eberswalde | loslasszen';
-  document.querySelector('link[rel="canonical"]')?.setAttribute('href', 'https://loslasszen.de/weihnachtsangebot');
   void import('./components/ChristmasVoucherPage').then(({ ChristmasVoucherPage }) => {
-    root.render(<ChristmasVoucherPage />);
+    mount(<ChristmasVoucherPage />);
   });
 } else if ((import.meta.env.DEV || voucherPagesVisible || voucherSalesEnabled) && path === '/gutscheine') {
   document.title = 'Gutscheine | loslasszen';
-  document.querySelector('link[rel="canonical"]')?.setAttribute('href', 'https://loslasszen.de/gutscheine');
   void import('./components/GiftVoucherPage').then(({ GiftVoucherPage }) => {
-    root.render(<GiftVoucherPage />);
+    mount(<GiftVoucherPage />);
   });
 } else if (import.meta.env.DEV && path === '/gutschein-email-vorschau') {
   void import('./components/GiftVoucherEmailPreview').then(({ GiftVoucherEmailPreview }) => {
-    root.render(<GiftVoucherEmailPreview />);
+    mount(<GiftVoucherEmailPreview />);
   });
 } else if (import.meta.env.DEV && path === '/gutschein-vorschau') {
   void import('./components/GiftVoucherPreview').then(({ GiftVoucherPreview }) => {
-    root.render(<GiftVoucherPreview />);
+    mount(<GiftVoucherPreview />);
   });
 } else if (path.startsWith('/gutschein/')) {
   void import('./components/GiftVoucherRecipient').then(({ GiftVoucherRecipient }) => {
-    root.render(<GiftVoucherRecipient offerId={path.slice('/gutschein/'.length)} />);
+    mount(<GiftVoucherRecipient offerId={path.slice('/gutschein/'.length)} />);
   });
-} else {
-  root.render(<Page />);
+} else if (Page) {
+  mount(<Page />);
+} else if (!flyerMatch && !['/kostenlos', '/visitenkarte'].includes(path)) {
+  mount(<main><h1>Seite nicht gefunden</h1><a href="/">Zur Startseite</a></main>);
 }

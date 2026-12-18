@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
 import { Layout } from './Layout';
 import { TopNav } from './TopNav';
@@ -13,10 +13,7 @@ import { trackExternalLink } from '../utils/matomo';
 import sumiBranch from '../assets/branch-transparent.webp';
 import paperTexture from '../assets/b67594e9b3c439245fdadadaacf25076d0420eda Large.jpeg';
 
-const InlineReviewsCarousel = lazy(async () => {
-  const module = await import('./reviews/InlineReviewsCarousel');
-  return { default: module.InlineReviewsCarousel };
-});
+import { InlineReviewsCarousel } from './reviews/InlineReviewsCarousel';
 
 export function FoundingOfferPage() {
   const introShellRef = useRef<HTMLElement | null>(null);
@@ -45,7 +42,7 @@ export function FoundingOfferPage() {
   }, []);
 
   const petalStyle = {
-    '--petal-offset-y': `${petalOffsetY + window.innerHeight * 0.07}px`,
+    '--petal-offset-y': `calc(${petalOffsetY}px + 7vh)`,
   } as CSSProperties;
 
   const bookingUrl = 'https://cal.com/loslasszen/loslasszen-bei-philipp-kennenlern-sitzung-60-60-min';
@@ -201,15 +198,7 @@ export function FoundingOfferPage() {
                 </div>
 
                 <SereneReveal delay={1680} scrollDelay={315}>
-                  <Suspense
-                    fallback={
-                      <div className="inline-reviews-loading text-body">
-                        Bewertungen werden geladen …
-                      </div>
-                    }
-                  >
-                    <InlineReviewsCarousel />
-                  </Suspense>
+                  <InlineReviewsCarousel />
                 </SereneReveal>
 
                 <div className="space-y-6">

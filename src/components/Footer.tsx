@@ -9,7 +9,7 @@ export function Footer() {
             <div className="footer-content">
                 {/* Logo Section */}
                 <div className="footer-logo-section">
-                    <img src={logo} alt="Loslassen Logo" className="footer-logo" />
+                    <img src={logo} alt="loslasszen Logo" className="footer-logo" />
                 </div>
 
                 {/* Disclaimer Section */}
