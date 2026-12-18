@@ -150,10 +150,10 @@ test('paid Christmas voucher, signed Cal.com request, single reservation, reject
   const mail = messages.at(-1);
   expect(mail.text).toContain('/gutschein/weihnachten-bestand#');
   expect(mail.text).toContain('Du musst nichts anzahlen');
-  expect(mail.html).toContain('https://example.org/email/branch.png');
-  expect(mail.html).not.toContain('branch.webp');
-  expect(mail.html).toContain('bgcolor="#faf9f6"');
-  expect(mail.html).toContain(':root > body.email-background .email-card');
+  expect(mail.html).not.toContain('branch.png');
+  expect(mail.html).not.toContain('paper.jpeg');
+  expect(mail.html).toContain('class="email-padding email-card" bgcolor="#ffffff"');
+  expect(mail.html).toContain('.email-card { background:#242424 !important;');
   const code = mail.text.match(/LLZ(?:-[A-F0-9]{5}){4}/)[0];
   const request = async (uid, { key = token, eventTypeId = 8297812, value = code, triggerEvent = 'BOOKING_REQUESTED' } = {}) => {
     const body = JSON.stringify({ triggerEvent, createdAt: '2026-12-16T08:13:00Z', payload: {

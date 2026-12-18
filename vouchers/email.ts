@@ -43,8 +43,6 @@ export function renderEmail({ code, validThrough, url, logoUrl, darkLogoUrl }: E
   subject: string; heading: string; intro: string; title: string; summary: string; label: string;
   deadline: string; instructions: string; button: string; note: string; extra: string;
 }) {
-  const branch = escapeHtml(new URL('branch.png', logoUrl).href);
-  const paper = escapeHtml(new URL('paper.jpeg', logoUrl).href);
   const text = [
     heading, intro, `${title}\n${summary}\n${label}: ${code}\n${deadline} ${validThrough}`,
     instructions, `${button}\n${url}`, note, extra, 'Du hast eine Frage? Antworte einfach auf diese E-Mail.',
@@ -61,37 +59,39 @@ export function renderEmail({ code, validThrough, url, logoUrl, darkLogoUrl }: E
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Tenor+Sans&display=swap');
     :root { color-scheme: light dark; supported-color-schemes: light dark; }
-    /* A webmail wrapper can inherit a dark OS even when the inbox is light.
-       Only switch automatically when the message owns the document body. */
     @media (prefers-color-scheme: dark) {
-      :root > body.email-background,
-      :root > body.email-background .email-background { background:#191919 !important; color:#f3efe9 !important; }
-      :root > body.email-background .email-card { background:#242424 !important; color:#f3efe9 !important; border-color:#45413b !important; }
-      :root > body.email-background .email-divider { border-color:#45413b !important; }
-      :root > body.email-background .email-link { color:#f3efe9 !important; }
-      :root > body.email-background .email-logo-light { display:none !important; }
-      :root > body.email-background .email-logo-dark { display:block !important; max-height:none !important; overflow:visible !important; }
+      .email-background { background:#191919 !important; color:#f3efe9 !important; }
+      .email-card { background:#242424 !important; color:#f3efe9 !important; border-color:#444444 !important; }
+      .email-divider { border-color:#444444 !important; }
+      .email-link { color:#f3efe9 !important; }
+      .email-logo-light { display:none !important; }
+      .email-logo-dark { display:block !important; max-height:none !important; overflow:visible !important; }
     }
     /* Outlook apps that expose their message theme through data-ogsc. */
     [data-ogsc] .email-background { background:#191919 !important; color:#f3efe9 !important; }
-    [data-ogsc] .email-card { background:#242424 !important; color:#f3efe9 !important; border-color:#45413b !important; }
-    [data-ogsc] .email-divider { border-color:#45413b !important; }
+    [data-ogsc] .email-card { background:#242424 !important; color:#f3efe9 !important; border-color:#444444 !important; }
+    [data-ogsc] .email-divider { border-color:#444444 !important; }
     [data-ogsc] .email-link { color:#f3efe9 !important; }
     [data-ogsc] .email-logo-light { display:none !important; }
     [data-ogsc] .email-logo-dark { display:block !important; max-height:none !important; overflow:visible !important; }
+    /* Gmail does not support dark-mode image swaps. Difference blending lets a
+       transparent white logo adapt to Gmail's light or dark background. */
+    u + .email-background .email-logo-light { display:none !important; }
+    u + .email-background .email-logo-gmail { display:block !important; max-height:none !important; mix-blend-mode:difference; }
     @media only screen and (max-width: 600px) { .email-padding { padding: 24px !important; } }
   </style>
 </head>
 <body class="email-background" style="margin:0;padding:0;background:#ffffff;color:#222222;font-family:'Tenor Sans',Arial,sans-serif;line-height:1.65;">
   <div style="display:none;max-height:0;overflow:hidden;mso-hide:all;">${escapeHtml(subject)}</div>
-  <table class="email-background" role="presentation" width="100%" cellspacing="0" cellpadding="0" bgcolor="#ffffff" style="color:#222222;background-color:#ffffff;background-image:linear-gradient(to right,#fff 0%,rgba(255,255,255,0) 25%,rgba(255,255,255,0) 75%,#fff 100%),linear-gradient(to bottom,#fff 0%,rgba(255,255,255,0) 18%,rgba(255,255,255,0) 75%,#fff 100%),linear-gradient(rgba(255,255,255,.8),rgba(255,255,255,.8)),url('${branch}'),linear-gradient(rgba(255,255,255,.92),rgba(255,255,255,.92)),url('${paper}');background-position:center,center,center,left 145px,center,center;background-size:100% 100%,100% 100%,auto,620px auto,auto,cover;background-repeat:no-repeat;">
+  <table class="email-background" role="presentation" width="100%" cellspacing="0" cellpadding="0" bgcolor="#ffffff" style="color:#222222;background-color:#ffffff;">
     <tr><td align="center" style="padding:24px 12px;">
       <table role="presentation" width="560" cellspacing="0" cellpadding="0" style="width:100%;max-width:560px;">
         <tr><td align="center" style="padding:0 0 20px;">
           <img class="email-logo-light" src="${escapeHtml(logoUrl)}" alt="loslasszen" width="220" height="120" style="display:block;width:220px;max-width:100%;height:auto;border:0;">
+          <img class="email-logo-gmail" src="${escapeHtml(darkLogoUrl)}" alt="loslasszen" width="220" height="120" style="display:none;width:220px;max-width:100%;height:auto;border:0;mso-hide:all;">
           <!--[if !mso]><!--><div class="email-logo-dark" style="display:none;max-height:0;overflow:hidden;mso-hide:all;"><img src="${escapeHtml(darkLogoUrl)}" alt="loslasszen" width="220" height="120" style="display:block;width:220px;max-width:100%;height:auto;border:0;"></div><!--<![endif]-->
         </td></tr>
-        <tr><td class="email-padding email-card" bgcolor="#faf9f6" style="padding:40px;color:#222222;background-color:#faf9f6;background-color:rgba(250,249,246,.62);border:1px solid rgba(255,255,255,.3);border-radius:24px;box-shadow:0 8px 32px rgba(0,0,0,.1),0 2px 8px rgba(0,0,0,.05),inset 0 1px 0 rgba(255,255,255,.4);backdrop-filter:blur(3px) saturate(160%);">
+        <tr><td class="email-padding email-card" bgcolor="#ffffff" style="padding:40px;color:#222222;background-color:#ffffff;border:1px solid #e8e8e8;border-radius:24px;box-shadow:0 8px 32px 0 rgba(0,0,0,.1),0 2px 8px 0 rgba(0,0,0,.05),inset 0 1px 0 0 rgba(255,255,255,.4);">
           <h1 style="margin:0;font-size:30px;font-weight:400;line-height:1.25;">${escapeHtml(heading)}</h1>
           <div aria-hidden="true" style="width:96px;height:1px;margin:24px 0 32px;background:#c91445;opacity:0.6;font-size:0;line-height:1px;">&nbsp;</div>
           <p style="margin:0 0 24px;font-size:16px;">${escapeHtml(intro)}</p>
@@ -116,7 +116,7 @@ export function renderEmail({ code, validThrough, url, logoUrl, darkLogoUrl }: E
         <tr><td style="padding:24px 12px;font-size:12px;">
           <p style="margin:0 0 8px;">Falls der Button nicht funktioniert, öffne diesen Link:</p>
           <a class="email-link" href="${escapeHtml(url)}" style="color:#222222;overflow-wrap:anywhere;word-break:break-all;">${escapeHtml(url)}</a>
-          <div align="center" style="margin:24px 0 12px;"><img class="email-logo-light" src="${escapeHtml(logoUrl)}" alt="loslasszen" width="130"><img class="email-logo-dark" src="${escapeHtml(darkLogoUrl)}" alt="loslasszen" width="130" style="display:none;mso-hide:all;"></div>
+          <div align="center" style="margin:24px 0 12px;"><img class="email-logo-light" src="${escapeHtml(logoUrl)}" alt="loslasszen" width="130"><img class="email-logo-gmail" src="${escapeHtml(darkLogoUrl)}" alt="loslasszen" width="130" style="display:none;margin:0 auto;mso-hide:all;"><img class="email-logo-dark" src="${escapeHtml(darkLogoUrl)}" alt="loslasszen" width="130" style="display:none;margin:0 auto;mso-hide:all;"></div>
           <p>Medizinischer Hinweis: Die angebotenen Leistungen ersetzen keine ärztliche Behandlung oder Therapie. Bei gesundheitlichen Beschwerden konsultiere bitte einen Arzt.</p>
           <p style="margin:20px 0 0;">loslasszen · Körperarbeit mit Philipp<br><a class="email-link" href="mailto:${voucherReplyTo}" style="color:#222222;">${voucherReplyTo}</a> · <a class="email-link" href="https://loslasszen.de/impressum" style="color:#222222;">Impressum</a></p>
         </td></tr>
