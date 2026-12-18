@@ -71,7 +71,8 @@ export function ChristmasVoucherPage() {
                 <p>Für dich selbst oder zum Verschenken.</p>
                 <p>Für Menschen, die meine Arbeit zum ersten Mal kennenlernen.</p>
                 <p>Diese Arbeit ist intensiv und nicht für Menschen gedacht, die nur eine oberflächliche Wellnessmassage suchen. Du solltest bereit sein, dich auf deinen Körper und den Prozess einzulassen.</p>
-                {christmasIntroCheckout && <GradientButton href={christmasIntroCheckout}>Weihnachtsgutschein kaufen</GradientButton>}
+                {christmasIntroCheckout && <GradientButton href={christmasIntroCheckout}>60€ Weihnachtsgutschein kaufen</GradientButton>}
+                <a className="christmas-returning-link" href="#christmas-alternative-heading">Hier zum Angebot für Bestandskunden</a>
               </div>
             </section>
 

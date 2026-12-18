@@ -197,11 +197,20 @@ export function FoundingOfferPage() {
                   </SereneReveal>
                 </div>
 
-                <SereneReveal delay={1680} scrollDelay={315}>
-                  <InlineReviewsCarousel />
-                </SereneReveal>
+              </div>
+            </GlassPanel>
+          </div>
+        </section>
 
-                <div className="space-y-6">
+        <section className="full-width-section" id="bewertungen">
+          <GlassPanel className="full-width-glass-panel">
+            <InlineReviewsCarousel />
+          </GlassPanel>
+        </section>
+
+        <section className="full-width-section">
+          <GlassPanel className="full-width-glass-panel">
+            <div className="space-y-6">
                   <SereneReveal delay={1700} scrollDelay={320}>
                     <h2 className="heading-lg">Wichtige Hinweise &amp; Erwartungsrahmen</h2>
                   </SereneReveal>
@@ -231,6 +240,11 @@ export function FoundingOfferPage() {
                   </SereneReveal>
                 </div>
 
+          </GlassPanel>
+        </section>
+
+        <section className="full-width-section">
+          <GlassPanel className="full-width-glass-panel">
                 <div className="space-y-6">
                   <SereneReveal delay={1960} scrollDelay={380}>
                     <h2 className="heading-lg">Ort, Dauer &amp; Ausgleich</h2>
@@ -261,9 +275,7 @@ export function FoundingOfferPage() {
                     </GradientButton>
                   </div>
                 </SereneReveal>
-              </div>
-            </GlassPanel>
-          </div>
+          </GlassPanel>
         </section>
       </div>
 
