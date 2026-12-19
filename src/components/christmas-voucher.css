@@ -52,6 +52,8 @@
 }
 .christmas-voucher .christmas-copy { max-width: 65ch; }
 .christmas-voucher .christmas-returning-link { display: block; margin-top: var(--spacing-3); text-align: center; text-decoration: underline; text-underline-offset: .2em; }
+.christmas-voucher .christmas-returning-link:link { color: var(--accent-color); }
+.christmas-voucher .christmas-returning-link:visited { color: #444444; }
 .christmas-voucher #christmas-alternative-heading { scroll-margin-top: 100px; }
 .christmas-voucher .christmas-copy p + p { margin-top: var(--spacing-3); }
 .christmas-voucher-content > .glass-panel + .glass-panel { margin-top: var(--spacing-8); }
