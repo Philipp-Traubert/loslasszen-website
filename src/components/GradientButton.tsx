@@ -135,6 +135,7 @@ export function GradientButton({ children, className, href, target, rel, onClick
             ref={elementRef as React.RefObject<HTMLButtonElement>}
             type={disabled ? 'button' : undefined}
             onClick={disabled ? undefined : onClick}
+            disabled={disabled}
             aria-disabled={disabled || undefined}
             {...commonProps}
         >

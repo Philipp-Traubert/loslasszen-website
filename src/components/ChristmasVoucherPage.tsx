@@ -43,7 +43,7 @@ function ReturningCheckout() {
         placeholder="Deine E-Mail-Adresse für den Gutschein"
         type="email" name="email" autoComplete="email" required maxLength={254}
       />
-      <button className="gradient-button" type="submit" disabled={busy}>{busy ? 'Stripe wird geöffnet …' : 'Weihnachtsgutschein jetzt kaufen'}</button>
+      <GradientButton disabled={busy}>{busy ? 'Stripe wird geöffnet …' : 'Weihnachtsgutschein jetzt kaufen'}</GradientButton>
       {error && <p role="alert">{error}</p>}
     </form>
   );

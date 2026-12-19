@@ -105,7 +105,7 @@ export function renderEmail({ code, validThrough, url, logoUrl, darkLogoUrl }: E
             </td></tr>
           </table>
           <p style="margin:24px 0;font-size:16px;">${escapeHtml(instructions)}</p>
-          <table role="presentation" width="100%" cellspacing="0" cellpadding="0"><tr><td align="center" bgcolor="#e75172" style="background-color:#e75172;background-image:radial-gradient(circle 283px at 0 50%,#ed6a75 0%,transparent 40%);border-radius:9999px;box-shadow:0 2px 6px rgba(0,0,0,0.04),0 4px 8px rgba(0,0,0,0.10);mso-padding-alt:12px 0;">
+          <table role="presentation" width="100%" cellspacing="0" cellpadding="0"><tr><td align="center" bgcolor="#e75172" style="background-color:#e75172;background-image:radial-gradient(circle 200px at 0 50%,#ed6a75 0%,transparent 40%);border-radius:9999px;box-shadow:0 2px 6px rgba(0,0,0,0.04),0 4px 8px rgba(0,0,0,0.10);mso-padding-alt:12px 0;">
             <a href="${escapeHtml(url)}" style="display:block;padding:12px 0;border-radius:9999px;color:#ffffff;text-align:center;text-decoration:none;font-size:15px;font-weight:500;line-height:20px;">${escapeHtml(button)}</a>
           </td></tr></table>
           <p style="margin:24px 0;font-size:14px;">${escapeHtml(note)}</p>
