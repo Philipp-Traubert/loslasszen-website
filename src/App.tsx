@@ -151,7 +151,7 @@ export default function App() {
                 <SereneReveal delay={560} scrollDelay={130}>
                   <div className="cta-section cta-section-secondary cta-section-no-divider">
                     <GradientButton href="/sitzung">
-                      Ablauf und Preise der Sitzung
+                      Mehr erfahren
                     </GradientButton>
                   </div>
                 </SereneReveal>
