@@ -17,7 +17,7 @@ export function DatenschutzPage() {
             <SumiEImage src={sumiBranch} alt="" className="sumi-e-image--section" />
           </div>
           <main className="content-section intro-content-section impressum-content-section">
-            <GlassPanel className="glass-panel-custom impressum-glass-panel">
+            <GlassPanel className="glass-panel-custom impressum-glass-panel privacy-glass-panel">
               <div className="space-y-8"><div><h1 className="heading-lg">Datenschutzerklärung</h1><div className="separator" /></div>
               <div className="text-body impressum-page-body">
 <section className="impressum-section"><h3>Verantwortlicher und Kontakt</h3>
