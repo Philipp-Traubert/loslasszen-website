@@ -6,6 +6,7 @@ import App from '../src/App';
 import { KennenlernenPage, PaidSessionPage } from '../src/pages';
 import { TenSessionsV2 } from '../src/components/TenSessionsV2';
 import { ImpressumPage } from '../src/components/ImpressumPage';
+import { DatenschutzPage } from '../src/components/DatenschutzPage';
 
 const site = 'https://www.loslasszen.de';
 const pages = [
@@ -19,6 +20,8 @@ const pages = [
     description: 'Entdecke die vier Phasen der Körperarbeit bei loslasszen in Eberswalde und erfahre, wie die zehn Sitzungen aufeinander aufbauen.' },
   { path: '/impressum', Page: ImpressumPage, title: 'Impressum und Kontakt | loslasszen Eberswalde',
     description: 'Adresse, Telefonnummer, E-Mail und Anbieterangaben von Philipp Traubert, loslasszen Körperarbeit in Eberswalde.' },
+  { path: '/datenschutz', Page: DatenschutzPage, title: 'Datenschutzerklärung | loslasszen',
+    description: 'Informationen zum Datenschutz bei loslasszen Körperarbeit in Eberswalde.' },
 ];
 
 const business = {

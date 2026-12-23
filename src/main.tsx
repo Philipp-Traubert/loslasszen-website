@@ -2,6 +2,7 @@ import type { ComponentType } from "react";
 import { createRoot, hydrateRoot } from "react-dom/client";
 import App from "./App.tsx";
 import { ImpressumPage } from "./components/ImpressumPage.tsx";
+import { DatenschutzPage } from "./components/DatenschutzPage.tsx";
 import { KennenlernenPage, PaidSessionPage } from "./pages.tsx";
 import { voucherChristmasSalesEnabled, voucherSalesEnabled } from './voucher-checkout';
 import "./styles/main.css";
@@ -27,6 +28,7 @@ if (flyerMatch) {
 const routeMap: Record<string, ComponentType> = {
   '/': App,
   '/impressum': ImpressumPage,
+  '/datenschutz': DatenschutzPage,
   '/sitzung': PaidSessionPage,
   '/kennenlernen': KennenlernenPage,
 };
