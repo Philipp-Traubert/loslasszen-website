@@ -1,7 +1,7 @@
 export function Impressum() {
     return (
-        <a href="/impressum" className="impressum-trigger">
+        <><a href="/impressum" className="impressum-trigger">
             Impressum
-        </a>
+        </a>{' · '}<a href="/datenschutz" className="impressum-trigger">Datenschutz</a></>
     );
 }
