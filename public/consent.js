@@ -67,7 +67,9 @@
       const button = document.createElement('button');
       button.className = 'consent-reopen';
       button.type = 'button';
-      button.textContent = 'Cookie-Einstellungen';
+      button.textContent = '>';
+      button.setAttribute('aria-label', 'Cookie-Einstellungen öffnen');
+      button.title = 'Cookie-Einstellungen öffnen';
       button.addEventListener('click', () => draw(true));
       root.appendChild(button);
       return;
@@ -75,8 +77,8 @@
     const panel = document.createElement('aside');
     panel.className = 'consent-panel';
     panel.setAttribute('aria-labelledby', 'consent-title');
-    panel.innerHTML = '<h2 id="consent-title">Dürfen wir Statistik und Werbung messen?</h2>'
-      + '<p>Mit deiner Einwilligung nutzen wir Google Analytics für Seitenaufrufe und Google Ads zur Anzeigenmessung. '
+    panel.innerHTML = '<h2 id="consent-title">Darf ich Statistik und Werbung messen?</h2>'
+      + '<p>Mit deiner Einwilligung nutze ich Google Analytics für Seitenaufrufe und Google Ads zur Anzeigenmessung. '
       + 'Google verarbeitet Nutzungsdaten und kann Cookies setzen. Daten können in die USA übertragen werden. '
       + 'Du kannst deine Auswahl jederzeit unter „Cookie-Einstellungen“ ändern.</p>'
       + '<p><a href="/datenschutz">Datenschutzerklärung</a> · <a href="https://business.safety.google/privacy/">Wie Google Daten verarbeitet</a></p>'
