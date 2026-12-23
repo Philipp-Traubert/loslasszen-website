@@ -67,7 +67,6 @@
       const button = document.createElement('button');
       button.className = 'consent-reopen';
       button.type = 'button';
-      button.textContent = '>';
       button.setAttribute('aria-label', 'Cookie-Einstellungen öffnen');
       button.title = 'Cookie-Einstellungen öffnen';
       button.addEventListener('click', () => draw(true));
