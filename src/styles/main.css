@@ -1,10 +1,16 @@
-@import url("https://fonts.googleapis.com/css2?family=Tenor+Sans&display=swap");
 @import "./reviews.css";
 @import "./impressum.css";
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
+@font-face {
+    font-family: "Tenor Sans";
+    src: url("../assets/TenorSans-Regular.ttf") format("truetype");
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+}
 
 
 :root {
