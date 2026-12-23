@@ -12,10 +12,12 @@
     { "source": "/weihnachtsangebot", "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }] },
     { "source": "/gutscheine", "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }] },
     { "source": "/gutschein/:id", "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }] },
-    { "source": "/nachspueren", "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }] }
+    { "source": "/nachspueren", "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }] },
+    { "source": "/kaufbestaetigung", "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }, { "key": "Referrer-Policy", "value": "no-referrer" }, { "key": "Cache-Control", "value": "no-store" }] }
   ],
   "rewrites": [
     { "source": "/nachspueren", "destination": "/private" },
+    { "source": "/kaufbestaetigung", "destination": "/private" },
     { "source": "/gutschein/:id", "destination": "/private" },
     { "source": "/visitenkarte", "destination": "/private" },
     { "source": "/f/:code([0-9]{1,4})", "destination": "/private" }

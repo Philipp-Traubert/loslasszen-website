@@ -44,7 +44,7 @@ async function checkout(req: Request) {
         payment_intent_data: { metadata: { loslasszen_voucher: 'true' } },
         metadata: { offer: 'weihnachten-bestand' },
         integration_identifier: 'loslasszen_' + Array.from(randomBytes(8), b => String.fromCharCode(97 + b % 26)).join(''),
-        success_url: page + '?zahlung=zurueck', cancel_url: page,
+        success_url: new URL('/kaufbestaetigung', site).href + '?session_id={CHECKOUT_SESSION_ID}', cancel_url: page,
       });
       if (!session.url || session.amount_total !== 10000 || session.currency !== 'eur') throw new Error('Checkout mismatch');
       await tx`INSERT INTO voucher_christmas_checkouts(checkout_id, buyer_hash, slot, expires_at)

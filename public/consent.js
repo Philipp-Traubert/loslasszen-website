@@ -4,6 +4,7 @@
   const maxAge = 180 * 24 * 60 * 60 * 1000;
   const paths = ['/', '/kennenlernen', '/sitzung', '/zehn-schritte', '/gutscheine', '/weihnachtsangebot'];
   const path = location.pathname.replace(/\/+$/, '') || '/';
+  const purchasePage = path === '/kaufbestaetigung';
   const hostnameAllowed = location.hostname === 'www.loslasszen.de';
   let choice;
   try {
@@ -14,7 +15,7 @@
   } catch { /* No tracking when browser storage is unavailable. */ }
 
   function startGoogle() {
-    if (!hostnameAllowed || !paths.includes(path) || navigator.doNotTrack === '1' || !choice
+    if (!hostnameAllowed || (!paths.includes(path) && !(purchasePage && window.__voucherCheckout && choice?.ads)) || navigator.doNotTrack === '1' || !choice
       || (!choice.analytics && !choice.ads)) return;
     window.dataLayer = window.dataLayer || [];
     window.gtag = function () { window.dataLayer.push(arguments); };
@@ -29,7 +30,7 @@
     const clickId = new URLSearchParams(location.search).get('gclid');
     if (choice.ads && clickId && /^[a-zA-Z0-9_-]{1,200}$/.test(clickId)) safeUrl.searchParams.set('gclid', clickId);
     const pageLocation = safeUrl.href;
-    if (choice.analytics) {
+    if (choice.analytics && !purchasePage) {
       window.gtag('config', 'G-TR5XTJZSQ5', {
         send_page_view: false, page_location: pageLocation,
         page_referrer: document.referrer ? new URL(document.referrer).origin : '',
@@ -43,8 +44,34 @@
     const script = document.createElement('script');
     script.async = true;
     script.src = 'https://www.googletagmanager.com/gtag/js?id='
-      + (choice.analytics ? 'G-TR5XTJZSQ5' : 'AW-18565652966');
+      + (choice.analytics && !purchasePage ? 'G-TR5XTJZSQ5' : 'AW-18565652966');
     document.head.appendChild(script);
+    if (purchasePage && choice.ads) void reportPurchase(0);
+  }
+
+  async function reportPurchase(attempt) {
+    const checkout = window.__voucherCheckout;
+    if (!checkout || !choice?.ads) return;
+    function stillAllowed() {
+      const current = JSON.parse(localStorage.getItem(key) || 'null');
+      return current?.ads === true && typeof current.timestamp === 'number'
+        && current.timestamp <= Date.now() && Date.now() - current.timestamp < maxAge;
+    }
+    try {
+      const response = await fetch('/api/voucher-conversion', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ sessionId: checkout }), cache: 'no-store',
+        credentials: 'same-origin', referrerPolicy: 'no-referrer',
+      });
+      if (!stillAllowed()) return;
+      if (response.status === 202 && attempt < 6) { setTimeout(() => void reportPurchase(attempt + 1), 10000); return; }
+      if (!response.ok) return;
+      const receipt = await response.json();
+      if (!stillAllowed()
+        || ![60, 100].includes(receipt.value) || receipt.currency !== 'EUR' || !/^[a-f0-9]{64}$/.test(receipt.transactionId)) return;
+      window.gtag('event', 'conversion', { send_to: 'AW-18565652966/9UWRCM-x9tEdEObD5ZRF',
+        value: receipt.value, currency: 'EUR', transaction_id: receipt.transactionId, page_referrer: '' });
+    } catch { /* Do not report unverified or unavailable payments. */ }
   }
 
   function eraseCookies() {

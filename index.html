@@ -3,6 +3,23 @@
     <head>
       <meta charset="UTF-8" />
       <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+      <script>
+        if (location.pathname.replace(/\/+$/, '') === '/kaufbestaetigung') {
+          var checkoutId = new URLSearchParams(location.search).get('session_id');
+          var validCheckout = /^cs_(?:live|test)_[a-zA-Z0-9]{10,200}$/;
+          try {
+            if (validCheckout.test(checkoutId || '')) {
+              sessionStorage.setItem('loslasszen.checkout-return.v1', JSON.stringify({ id: checkoutId, time: Date.now() }));
+            } else {
+              var savedCheckout = JSON.parse(sessionStorage.getItem('loslasszen.checkout-return.v1') || 'null');
+              if (savedCheckout && Date.now() - savedCheckout.time >= 0 && Date.now() - savedCheckout.time < 900000) checkoutId = savedCheckout.id;
+              else sessionStorage.removeItem('loslasszen.checkout-return.v1');
+            }
+          } catch (error) { /* The confirmation also works without session storage. */ }
+          if (validCheckout.test(checkoutId || '')) window.__voucherCheckout = checkoutId;
+          history.replaceState(null, '', '/kaufbestaetigung');
+        }
+      </script>
       
       <!-- Favicon -->
       <link rel="icon" sizes="16x16 32x32 48x48" href="/favicon.ico?v=zweig-a" />

@@ -41,7 +41,12 @@ function mount(page: React.ReactElement) {
   else createRoot(container).render(page);
 }
 
-if (path === '/nachspueren') {
+if (path === '/kaufbestaetigung') {
+  document.title = 'Gutscheinbestellung | loslasszen';
+  void import('./components/PurchaseConfirmation').then(({ PurchaseConfirmation }) => {
+    mount(<PurchaseConfirmation />);
+  });
+} else if (path === '/nachspueren') {
   document.title = 'Zeit zum Nachspüren | loslasszen';
   void import('./components/ReflectionPage').then(({ ReflectionPage }) => {
     mount(<ReflectionPage />);
